@@ -35,11 +35,17 @@ WSGI_APPLICATION = "sinokai_backend.wsgi.application"
 # The frontend is a SEPARATE deployment (its own Render Static Site, or any
 # static host). Set FRONTEND_ORIGIN to that URL so the browser is allowed
 # to call this API cross-origin. Comma-separate multiple origins.
-_frontend_origins = os.environ.get(
-    "FRONTEND_ORIGIN",
-    "https://sinokai-frontend.onrender.com,http://localhost:8765,http://127.0.0.1:8765,http://localhost:5500",
+_frontend_origins = os.environ.get("FRONTEND_ORIGIN", "")
+_allowed_origins = (
+    "https://sinokai-frontend.onrender.com,"
+    "http://localhost:8765,"
+    "http://127.0.0.1:8765,"
+    "http://localhost:5500,"
+    + _frontend_origins
 )
-CORS_ALLOWED_ORIGINS = [o.strip() for o in _frontend_origins.split(",") if o.strip()]
+CORS_ALLOWED_ORIGINS = list(dict.fromkeys(
+    o.strip() for o in _allowed_origins.split(",") if o.strip()
+))
 
 # No models anywhere in this project; a DB is configured only because
 # Django's startup checks expect DATABASES to exist. It is never touched.
