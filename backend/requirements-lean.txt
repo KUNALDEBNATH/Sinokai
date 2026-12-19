@@ -1,0 +1,8 @@
+# Production (Render) dependencies for the Sinokai company-guide service.
+# No torch, no transformers, no sentence-transformers, no faiss, no pandas.
+# numpy_infer.py runs the trained, quantized model with plain NumPy.
+Django>=4.2,<5.2
+django-cors-headers>=4.3
+numpy>=1.24
+scikit-learn>=1.3
+gunicorn>=21.2

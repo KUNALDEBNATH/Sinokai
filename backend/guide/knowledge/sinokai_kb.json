@@ -1,0 +1,62 @@
+{
+  "company": "Sinokai",
+  "tagline": "Engineered Intelligence",
+  "chunks": [
+    {
+      "id": "about-1",
+      "text": "Sinokai is an AI engineering company. We don't depend on generic AI — we engineer our own. We build purpose-built LLMs from the ground up, tailored to a business's requirements, and integrate them with that business's authorized company data through RAG (Retrieval-Augmented Generation)."
+    },
+    {
+      "id": "about-2",
+      "text": "Sinokai offers two things: a Marketplace of pre-built AI models, and Custom AI Development for businesses that need something built specifically for them. Our process goes from requirements to a deployed, grounded response."
+    },
+    {
+      "id": "marketplace-1",
+      "text": "The Sinokai Marketplace lists domain-ready AI models for document intelligence, customer support, finance, RAG systems, AI agents, and coding assistants. Each listing states whether it is Sinokai-built or an open-source model that Sinokai has integrated and deploys."
+    },
+    {
+      "id": "marketplace-2",
+      "text": "Marketplace models include: a Document Intelligence Assistant (extraction, classification, and Q&A over contracts, filings, and reports); a Customer Support Triage AI (ticket classification and response drafting trained on a company's own product and policies); a Financial Document Analyzer (summarization and analysis across statements, filings, and financial reports); an Enterprise Knowledge RAG (retrieval-grounded Q&A over internal documents, wikis, and knowledge bases); a Workflow Agent Framework (task-executing agents that integrate with existing business systems); and a Codebase-Aware Assistant (an internal developer assistant fine-tuned on an open-source base model plus a company's own codebase)."
+    },
+    {
+      "id": "marketplace-3",
+      "text": "Marketplace models vary in deployment (hosted/private, private/on-prem), access (API, API plus demo, or request customization), and pricing (request a quote, subscription or quote, or request access)."
+    },
+    {
+      "id": "process-1",
+      "text": "Sinokai's custom AI development process has three stages: Advise (Discovery & Architecture — requirement analysis and approach selection, deciding between RAG, fine-tuning, an agent, or a custom model), Build (Engineering & Evaluation — data preparation, model development, and evaluation against real tasks), and Operate (Deployment & Monitoring — private or hosted deployment, API integration, and ongoing monitoring)."
+    },
+    {
+      "id": "process-2",
+      "text": "Sinokai does not default to the most expensive option. The right architecture depends on a client's data, latency, cost, and compliance constraints."
+    },
+    {
+      "id": "decision-framework-1",
+      "text": "Sinokai uses a decision framework to choose between approaches. RAG is best when the answer depends on data that changes often and attribution matters, but it needs a well-maintained retrieval pipeline. Fine-tuning is best when you need a specific style, format, or domain language, but it needs labeled data and evaluation. AI agents are best when the task requires multi-step actions across systems, but they need careful tool design and guardrails. A fully custom model is best when scale or data sensitivity rules out every other option, but it has the highest cost and timeline."
+    },
+    {
+      "id": "faq-custom-model",
+      "text": "Do you need a custom-trained model? Usually not. Most problems are solved faster and cheaper with RAG or fine-tuning rather than training a model from scratch."
+    },
+    {
+      "id": "faq-ownership",
+      "text": "Who owns the model and the data? The client does. Generated code, fine-tuned artifacts, and derived data belong to the client under the engagement terms."
+    },
+    {
+      "id": "faq-deployment",
+      "text": "Can models be deployed privately? Yes. Sinokai supports shared hosted inference, a dedicated API endpoint, or deployment inside the client's own cloud or on-premises infrastructure."
+    },
+    {
+      "id": "faq-pricing",
+      "text": "How is Sinokai's pricing structured? Project-based pricing for custom development, with licensing, subscription, or usage-based pricing for marketplace models."
+    },
+    {
+      "id": "technology-1",
+      "text": "Sinokai's Technology page walks through five architectures: Custom LLM Development, RAG Architecture, AI Agent Architecture, Enterprise Model Deployment, and Marketplace Workflow."
+    },
+    {
+      "id": "project-start",
+      "text": "To start a project with Sinokai, a prospective client submits an inquiry describing their business problem, company, industry, and project type — options include building a custom LLM, fine-tuning an existing model, building a RAG system, developing an AI agent, or licensing a pre-built model."
+    }
+  ]
+}

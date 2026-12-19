@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: sinokai-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements-lean.txt
+    startCommand: gunicorn sinokai_backend.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: FRONTEND_ORIGIN
+        value: https://sinokai-frontend.onrender.com   # update after the static site deploys
+
+  - type: web
+    name: sinokai-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: ""
+    staticPublishPath: .

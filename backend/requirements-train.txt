@@ -1,0 +1,4 @@
+# Dev-machine / one-off training job ONLY. Do not add this to the Render
+# build — it is not part of the deployed service.
+torch>=2.1
+numpy>=1.24
