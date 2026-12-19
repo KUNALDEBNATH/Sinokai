@@ -37,7 +37,7 @@ WSGI_APPLICATION = "sinokai_backend.wsgi.application"
 # to call this API cross-origin. Comma-separate multiple origins.
 _frontend_origins = os.environ.get(
     "FRONTEND_ORIGIN",
-    "http://localhost:8765,http://127.0.0.1:8765,http://localhost:5500",
+    "https://sinokai-frontend.onrender.com,http://localhost:8765,http://127.0.0.1:8765,http://localhost:5500",
 )
 CORS_ALLOWED_ORIGINS = [o.strip() for o in _frontend_origins.split(",") if o.strip()]
 
