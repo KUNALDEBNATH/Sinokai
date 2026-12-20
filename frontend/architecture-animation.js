@@ -1125,9 +1125,6 @@
       label(item[0], nodePoint.x, labelY);
     });
 
-    var footer = label("FROM-SCRATCH MODEL · RAG USES CLIENT DATA AT INFERENCE", renderedMobile ? 200 : 310, 450, "architecture-caption");
-    footer.setAttribute("text-anchor", "middle");
-
     flowStates = [
       {
         pairs: [
