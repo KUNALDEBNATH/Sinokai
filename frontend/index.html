@@ -65,13 +65,6 @@ h3{font-size:16px; font-weight:650; font-family:-apple-system,sans-serif;}
 .hero-actions{display:flex; gap:12px; margin-top:28px; flex-wrap:wrap;}
 .hero-section{position:relative;overflow:hidden;isolation:isolate;padding:44px 0 0;background:#f7f7f5;}
 .hero-fluid-canvas{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;}
-.hero-section:before,.hero-section:after{content:"";position:absolute;inset:-28%;z-index:0;pointer-events:none;}
-.hero-section:before{background:radial-gradient(ellipse at 18% 55%,rgba(74,135,255,.38),transparent 23%),radial-gradient(ellipse at 48% 25%,rgba(196,185,255,.34),transparent 26%),radial-gradient(ellipse at 78% 58%,rgba(245,176,168,.24),transparent 25%),radial-gradient(ellipse at 82% 18%,rgba(126,214,197,.16),transparent 22%);filter:blur(34px);transform:scale(.78);opacity:0;animation:mattered-opening 1.25s cubic-bezier(.2,.75,.2,1) .12s forwards,mattered-light-drift 15s ease-in-out 1.37s infinite alternate;}
-.hero-section:after{inset:-10%;opacity:.32;background:radial-gradient(circle at 20% 32%,rgba(91,155,255,.16),transparent 18%),radial-gradient(circle at 68% 68%,rgba(178,145,247,.14),transparent 20%),radial-gradient(circle at 84% 24%,rgba(108,211,184,.10),transparent 16%);filter:blur(18px);transform:scale(.72);animation:mattered-aura-open 1.7s cubic-bezier(.2,.75,.2,1) .28s forwards,mattered-aura-drift 20s ease-in-out 1.98s infinite alternate;}
-@keyframes mattered-opening{0%{opacity:0;transform:scale(.72) translate3d(-2%,4%,0)}55%{opacity:.72}100%{opacity:1;transform:scale(1) translate3d(0,0,0)}}
-@keyframes mattered-aura-open{0%{opacity:0;transform:scale(.72)}100%{opacity:.32;transform:scale(1)}}
-@keyframes mattered-light-drift{0%{transform:translate3d(-2%,1%,0) scale(1)}50%{transform:translate3d(3%,-2%,0) scale(1.06)}100%{transform:translate3d(-1%,2%,0) scale(1.02)}}
-@keyframes mattered-aura-drift{0%{transform:translate3d(2%,0,0) scale(1)}100%{transform:translate3d(-3%,2%,0) scale(1.05)}}
 .hero-section .wrap{position:relative;z-index:1;}
 .hero-visual{min-width:0; padding:18px; background:transparent; border:0; border-radius:0; box-shadow:none;}
 .architecture-tagline-capsule{width:max-content;max-width:100%;margin:0 auto 8px;padding:8px 15px 9px;border:1px solid rgba(75,111,173,.38);border-radius:999px;background:linear-gradient(135deg,#151b25,#0d1118);box-shadow:0 10px 26px rgba(30,65,125,.18),0 0 18px rgba(76,126,210,.12),inset 0 1px 0 rgba(255,255,255,.08);}
@@ -1071,9 +1064,14 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
   var width = 0;
   var height = 0;
   var dpr = 1;
-  var pointer = { x: 0.68, y: 0.58 };
-  var smooth = { x: 0.68, y: 0.58 };
+  var pointer = { x: 0.62, y: 0.50 };
+  var smooth = { x: 0.62, y: 0.50 };
+  var previous = { x: 0.62, y: 0.50 };
+  var velocity = { x: 0, y: 0 };
   var active = false;
+  var openingStart = performance.now();
+  var trail = [];
+  var trail = [];
 
   function resize() {
     var rect = hero.getBoundingClientRect();
@@ -1087,29 +1085,62 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function addBlob(x, y, radius, color, alpha) {
-    var gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  function addBlob(x, y, radiusX, radiusY, color, alpha) {
+    var radius = Math.max(radiusX, radiusY);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(radiusX / radius, radiusY / radius);
+    var gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
     gradient.addColorStop(0, color.replace("ALPHA", String(alpha)));
     gradient.addColorStop(.42, color.replace("ALPHA", String(alpha * .72)));
     gradient.addColorStop(1, color.replace("ALPHA", "0"));
     ctx.fillStyle = gradient;
-    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   function draw() {
-    smooth.x += (pointer.x - smooth.x) * (active ? .075 : .018);
-    smooth.y += (pointer.y - smooth.y) * (active ? .075 : .018);
+    previous.x = smooth.x;
+    previous.y = smooth.y;
+    smooth.x += (pointer.x - smooth.x) * (active ? .082 : .014);
+    smooth.y += (pointer.y - smooth.y) * (active ? .082 : .014);
+    velocity.x = smooth.x - previous.x;
+    velocity.y = smooth.y - previous.y;
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = "#f7f7f5";
     ctx.fillRect(0, 0, width, height);
-    ctx.globalCompositeOperation = "multiply";
+    ctx.globalCompositeOperation = "source-over";
 
+    var elapsed = performance.now() - openingStart;
+    var opening = reducedMotion ? 1 : Math.min(1, elapsed / 1500);
+    var ease = 1 - Math.pow(1 - opening, 3);
     var px = smooth.x * width;
     var py = smooth.y * height;
-    addBlob(px - width * .24, py - height * .08, width * .32, "rgba(93,145,255,ALPHA)", .24);
-    addBlob(px + width * .18, py - height * .08, width * .36, "rgba(190,175,248,ALPHA)", .22);
-    addBlob(px + width * .02, py + height * .22, width * .34, "rgba(248,176,168,ALPHA)", .18);
-    addBlob(width * .82, height * .18, width * .24, "rgba(126,214,197,ALPHA)", .12);
+    var wake = active ? Math.min(1, Math.sqrt(velocity.x * velocity.x + velocity.y * velocity.y) * 18) : 0;
+
+    ctx.filter = "blur(" + Math.max(12, width * .018) + "px)";
+    ctx.globalAlpha = ease;
+    addBlob(width * .18, height * .50, width * .33, height * .31, "rgba(82,135,255,ALPHA)", .34);
+    addBlob(width * .43, height * .34, width * .28, height * .26, "rgba(181,168,244,ALPHA)", .32);
+    addBlob(width * .73, height * .54, width * .30, height * .30, "rgba(243,170,176,ALPHA)", .26);
+    addBlob(width * .68, height * .16, width * .19, height * .18, "rgba(118,205,184,ALPHA)", .14);
+
+    if (active) {
+      addBlob(px - velocity.x * width * 1.8, py - velocity.y * height * 1.8, width * (.18 + wake * .08), height * (.18 + wake * .07), "rgba(92,146,255,ALPHA)", .20);
+      addBlob(px + velocity.y * width * 1.2, py - velocity.x * height * 1.2, width * (.20 + wake * .05), height * (.19 + wake * .06), "rgba(191,174,246,ALPHA)", .22);
+      addBlob(px + velocity.x * width * 1.5, py + velocity.y * height * 1.5, width * (.18 + wake * .07), height * (.17 + wake * .06), "rgba(248,176,168,ALPHA)", .18);
+      for (var i = 0; i < trail.length; i++) {
+        var point = trail[i];
+        var life = 1 - i / trail.length;
+        addBlob(point.x * width, point.y * height, width * (.09 + life * .09), height * (.08 + life * .09), i % 3 === 0 ? "rgba(92,146,255,ALPHA)" : i % 3 === 1 ? "rgba(191,174,246,ALPHA)" : "rgba(248,176,168,ALPHA)", .10 * life);
+      }
+    } else {
+      addBlob(px, py, width * .18, height * .16, "rgba(185,172,246,ALPHA)", .14);
+    }
+    ctx.filter = "none";
+    ctx.globalAlpha = 1;
 
     ctx.globalCompositeOperation = "source-over";
     if (!reducedMotion) window.requestAnimationFrame(draw);
@@ -1125,6 +1156,8 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
     var rect = hero.getBoundingClientRect();
     pointer.x = (event.clientX - rect.left) / rect.width;
     pointer.y = (event.clientY - rect.top) / rect.height;
+    trail.unshift({ x: pointer.x, y: pointer.y });
+    if (trail.length > 24) trail.pop();
   });
   hero.addEventListener("pointerleave", function () {
     active = false;
