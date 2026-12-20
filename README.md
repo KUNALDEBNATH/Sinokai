@@ -6,6 +6,7 @@ sinokai_project/
 ├── frontend/                # static site — TypeScript compiled during deploy
 │   ├── index.html
 │   ├── src/hero-typewriter.ts
+│   ├── dist/hero-typewriter.js
 │   ├── sinokai-guide-widget.js   # NEW — floating chat bubble, calls the backend
 │   ├── sinokai-guide-widget.css  # NEW
 │   ├── sinokai-logo.png / plaster-wall-pattern.svg / firebase-*.js   # unchanged
