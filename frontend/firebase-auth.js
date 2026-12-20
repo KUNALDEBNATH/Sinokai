@@ -128,7 +128,7 @@ function authErrorMessage(error) {
     "auth/popup-closed-by-user": "Google sign-in was cancelled.",
     "auth/requires-recent-login": "Please sign in again, then retry that account change.",
     "auth/too-many-requests": "Too many attempts. Wait a little and try again.",
-    "auth/unauthorized-domain": "This website isn't authorized to sign in. Add its hostname under Firebase Console > Authentication > Settings > Authorized domains.",
+    "auth/unauthorized-domain": "Sign-in isn't available on this domain yet. Please try again after domain authorization is completed.",
     "auth/user-disabled": "This account is disabled. Please contact Sinokai support.",
     "auth/user-not-found": "The email or password is incorrect.",
     "auth/weak-password": "Choose a stronger password that meets the project's password policy.",
