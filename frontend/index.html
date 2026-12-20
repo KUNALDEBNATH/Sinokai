@@ -1134,6 +1134,10 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
 
   resize();
   window.addEventListener("resize", resize, { passive: true });
+  window.addEventListener("hashchange", function () { window.requestAnimationFrame(resize); });
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(resize).observe(hero);
+  }
   draw();
 })();
 </script>
