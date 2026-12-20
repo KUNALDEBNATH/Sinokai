@@ -60,14 +60,17 @@ h3{font-size:16px; font-weight:650; font-family:-apple-system,sans-serif;}
 .lead{font-size:16.5px; color:var(--text-soft); max-width:580px; margin-top:16px;}
 .hero-grid{display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:28px; align-items:start;}
 .hero-copy{min-width:0;}
-.hero-copy h1{max-width:680px; color:#f5f7f9; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif; font-size:clamp(42px,3.9vw,64px); line-height:1.04; letter-spacing:-0.045em;}
-.hero-copy .lead{font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif; color:#cbd2d8; font-size:clamp(17px,1.6vw,21px); line-height:1.5;}
+.hero-copy h1{max-width:680px; color:#20262c; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif; font-size:clamp(42px,3.9vw,64px); line-height:1.04; letter-spacing:-0.045em;}
+.hero-copy .lead{font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif; color:#68727d; font-size:clamp(17px,1.6vw,21px); line-height:1.5;}
 .hero-actions{display:flex; gap:12px; margin-top:28px; flex-wrap:wrap;}
-.hero-section{position:relative;overflow:hidden;isolation:isolate;padding:44px 0 0;background:#0a0a0a;}
+.hero-section{position:relative;overflow:hidden;isolation:isolate;padding:44px 0 0;background:#f7f7f5;}
 .hero-section:before,.hero-section:after{content:"";position:absolute;inset:-28%;z-index:0;pointer-events:none;}
-.hero-section:before{background:radial-gradient(ellipse at 18% 38%,rgba(87,124,173,.24),transparent 28%),radial-gradient(ellipse at 78% 30%,rgba(126,105,173,.18),transparent 32%),radial-gradient(ellipse at 58% 82%,rgba(95,145,156,.12),transparent 30%);filter:blur(28px);animation:mattered-light-drift 18s ease-in-out infinite alternate;}
-.hero-section:after{inset:0;opacity:.11;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(to bottom,transparent 0,black 12%,black 88%,transparent 100%);}
-@keyframes mattered-light-drift{0%{transform:translate3d(-3%,1%,0) scale(1)}50%{transform:translate3d(4%,-2%,0) scale(1.07)}100%{transform:translate3d(-1%,3%,0) scale(1.03)}}
+.hero-section:before{background:radial-gradient(ellipse at 18% 55%,rgba(74,135,255,.38),transparent 23%),radial-gradient(ellipse at 48% 25%,rgba(196,185,255,.34),transparent 26%),radial-gradient(ellipse at 78% 58%,rgba(245,176,168,.24),transparent 25%),radial-gradient(ellipse at 82% 18%,rgba(126,214,197,.16),transparent 22%);filter:blur(34px);transform:scale(.78);opacity:0;animation:mattered-opening 1.25s cubic-bezier(.2,.75,.2,1) .12s forwards,mattered-light-drift 15s ease-in-out 1.37s infinite alternate;}
+.hero-section:after{inset:-10%;opacity:.32;background:radial-gradient(circle at 20% 32%,rgba(91,155,255,.16),transparent 18%),radial-gradient(circle at 68% 68%,rgba(178,145,247,.14),transparent 20%),radial-gradient(circle at 84% 24%,rgba(108,211,184,.10),transparent 16%);filter:blur(18px);transform:scale(.72);animation:mattered-aura-open 1.7s cubic-bezier(.2,.75,.2,1) .28s forwards,mattered-aura-drift 20s ease-in-out 1.98s infinite alternate;}
+@keyframes mattered-opening{0%{opacity:0;transform:scale(.72) translate3d(-2%,4%,0)}55%{opacity:.72}100%{opacity:1;transform:scale(1) translate3d(0,0,0)}}
+@keyframes mattered-aura-open{0%{opacity:0;transform:scale(.72)}100%{opacity:.32;transform:scale(1)}}
+@keyframes mattered-light-drift{0%{transform:translate3d(-2%,1%,0) scale(1)}50%{transform:translate3d(3%,-2%,0) scale(1.06)}100%{transform:translate3d(-1%,2%,0) scale(1.02)}}
+@keyframes mattered-aura-drift{0%{transform:translate3d(2%,0,0) scale(1)}100%{transform:translate3d(-3%,2%,0) scale(1.05)}}
 .hero-section .wrap{position:relative;z-index:1;}
 .hero-visual{min-width:0; padding:18px; background:transparent; border:0; border-radius:0; box-shadow:none;}
 .architecture-tagline-capsule{width:max-content;max-width:100%;margin:0 auto 8px;padding:8px 15px 9px;border:1px solid rgba(75,111,173,.38);border-radius:999px;background:linear-gradient(135deg,#151b25,#0d1118);box-shadow:0 10px 26px rgba(30,65,125,.18),0 0 18px rgba(76,126,210,.12),inset 0 1px 0 rgba(255,255,255,.08);}
