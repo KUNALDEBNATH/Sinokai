@@ -1278,7 +1278,7 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
     canvas.style.height = height + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     canvas.style.filter = "none";
-    requestDraw();
+    draw();
   }
 
   function requestDraw() {
@@ -1381,7 +1381,6 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
   if ("ResizeObserver" in window) {
     new ResizeObserver(resize).observe(hero);
   }
-  draw();
 })();
 </script>
 <script>
