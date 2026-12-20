@@ -8,14 +8,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<meta name="claude:search" content="Sinokai: an enterprise AI engineering company site with six views reached by hash navigation — home, an outcome-first AI model marketplace, custom AI development, a Technology/How It Works page with five interactive click-through architecture diagrams (custom LLM development, RAG pipeline, AI agents, enterprise deployment, marketplace workflow), a FAQ page, and a project inquiry form. Clean white theme with serif headlines and a navy/violet accent.">
+<meta name="claude:search" content="Sinokai: an enterprise AI engineering company site with six views reached by hash navigation — home, an outcome-first AI model marketplace, custom AI development, a Technology/How It Works page with five interactive click-through architecture diagrams (custom LLM development, RAG pipeline, AI agents, enterprise deployment, marketplace workflow), a FAQ page, and a project inquiry form. Light and dark themes with serif headlines and a navy/violet accent.">
+<script>
+(function () {
+  try {
+    if (window.localStorage.getItem("sinokai-theme") === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  } catch (error) {
+    console.warn("Sinokai could not load the saved theme preference.", error);
+  }
+})();
+</script>
 <style>
 @font-face{font-family:"Geist Mono";font-style:normal;font-weight:400;font-display:swap;src:url("https://cdn.jsdelivr.net/npm/@fontsource/geist-mono@5.2.5/files/geist-mono-latin-400-normal.woff2") format("woff2");}
 @font-face{font-family:"Geist Mono";font-style:normal;font-weight:800;font-display:swap;src:url("https://cdn.jsdelivr.net/npm/@fontsource/geist-mono@5.2.5/files/geist-mono-latin-800-normal.woff2") format("woff2");}
 :root{
   --navy:#29333c; --violet:#68747f; --violet-2:#a1abb4;
   --bg:#ffffff; --bg-soft:#f2f4f6; --line:#dfe3e7; --text:#20262c; --text-soft:#6c7680;
-  --card:#ffffff; color-scheme: light;
+  --card:#ffffff; --hero-bg:#f7f7f5; color-scheme:light;
 }
 *{box-sizing:border-box; margin:0; padding:0;}
 body,body *{font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif!important;}
@@ -44,8 +55,17 @@ nav{position:relative;display:flex; align-items:center; justify-content:space-be
 .btn{display:inline-block; padding:12px 22px; border-radius:999px; font-size:13px; font-weight:700; border:1px solid var(--line); white-space:nowrap; cursor:pointer;}
 .btn-primary{background:var(--navy); color:#fff; border-color:transparent;}
 .btn-primary:hover{background:var(--violet);}
+.theme-toggle{display:inline-flex;width:38px;height:38px;flex:none;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--text);cursor:pointer;}
+.theme-toggle:hover{border-color:var(--violet);color:var(--violet);}
+.theme-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.theme-icon-sun{display:none;}
+.project-cta{display:inline-flex;align-items:center;gap:9px;}
+.project-cta-icon{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease;}
+.project-cta:hover .project-cta-icon{transform:translateX(2px);}
+html[data-theme="dark"] .theme-icon-moon{display:none;}
+html[data-theme="dark"] .theme-icon-sun{display:block;}
 @media(max-width:860px){ .navlinks{display:none;} .brand{width:132px;height:40px;} .brand img{width:132px;height:40px;} .wrap{padding-left:24px;padding-right:24px;} nav{gap:12px;padding:4px 16px;} }
-@media(max-width:380px){.brand{width:100px;height:31px;}.brand img{width:100px;height:31px;}nav{gap:8px;padding:4px 12px;}.nav-actions{gap:6px;}.nav-actions .btn{padding:9px 10px;font-size:11px;}.nav-login{font-size:12px;}}
+@media(max-width:380px){.brand{width:100px;height:31px;}.brand img{width:100px;height:31px;}nav{gap:8px;padding:4px 12px;}.nav-actions{gap:6px;}.nav-actions .btn{padding:9px 10px;font-size:11px;}.nav-login{font-size:12px;}.theme-toggle{width:32px;height:32px;}}
 @media(max-width:1100px){.navlinks{display:none;}}
 
 .view{display:none;}
@@ -60,10 +80,10 @@ h3{font-size:16px; font-weight:650; font-family:-apple-system,sans-serif;}
 .lead{font-size:16.5px; color:var(--text-soft); max-width:580px; margin-top:16px;}
 .hero-grid{display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:28px; align-items:start;}
 .hero-copy{min-width:0;}
-.hero-copy h1{max-width:680px; color:#20262c; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif; font-size:clamp(42px,3.9vw,64px); line-height:1.04; letter-spacing:-0.045em;}
-.hero-copy .lead{font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif; color:#68727d; font-size:clamp(17px,1.6vw,21px); line-height:1.5;}
+.hero-copy h1{max-width:680px; color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif; font-size:clamp(42px,3.9vw,64px); line-height:1.04; letter-spacing:-0.045em;}
+.hero-copy .lead{font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif; color:var(--text-soft); font-size:clamp(17px,1.6vw,21px); line-height:1.5;}
 .hero-actions{display:flex; gap:12px; margin-top:28px; flex-wrap:wrap;}
-.hero-section{position:relative;overflow:hidden;isolation:isolate;padding:44px 0 0;background:#f7f7f5;}
+.hero-section{position:relative;overflow:hidden;isolation:isolate;padding:44px 0 0;background:var(--hero-bg);}
 .hero-fluid-canvas{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;}
 .hero-section .wrap{position:relative;z-index:1;}
 .hero-visual{min-width:0; padding:18px; background:transparent; border:0; border-radius:0; box-shadow:none;}
@@ -571,6 +591,46 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
   .architecture-tagline-caret{display:none;}
 }
 @media(max-width:860px){.hero-typefield{opacity:.2;}.hero-typefield .type-row{font-size:clamp(22px,7vw,44px);}.architecture-explain{padding-bottom:44px;}}
+html[data-theme="dark"]{
+  --navy:#29333c;--violet:#a9c1ff;--violet-2:#8095ae;
+  --bg:#11161c;--bg-soft:#171e26;--line:#303a45;--text:#e7edf4;--text-soft:#aab5c1;
+  --card:#171e26;--hero-bg:#10151b;color-scheme:dark;
+}
+html[data-theme="dark"] body{background:var(--bg);color:var(--text);}
+html[data-theme="dark"] header:before{background:radial-gradient(ellipse at 42% 50%,rgba(95,139,177,.24),transparent 26%),repeating-linear-gradient(90deg,transparent 0 10px,rgba(168,192,218,.08) 10px 13px,transparent 13px 25px),linear-gradient(100deg,rgba(41,88,111,.18),rgba(67,58,112,.2) 34%,rgba(133,94,58,.12) 53%,rgba(46,111,118,.16) 70%,rgba(17,22,28,0));}
+html[data-theme="dark"] header:after{background:linear-gradient(100deg,transparent,rgba(176,205,225,.12) 35%,rgba(103,154,184,.15) 58%,rgba(132,116,176,.16) 72%,transparent);}
+html[data-theme="dark"] .brand img{filter:brightness(0) invert(1);}
+html[data-theme="dark"] .theme-toggle{background:#1b232c;}
+html[data-theme="dark"] .btn-primary,html[data-theme="dark"] .pill.on{background:#dce8f5;color:#18212b;border-color:#dce8f5;}
+html[data-theme="dark"] .btn-primary:hover,html[data-theme="dark"] .pill.on:hover{background:#c9dcf2;}
+html[data-theme="dark"] .hero-section{background:var(--hero-bg);}
+html[data-theme="dark"] .llm-demo-section{background:linear-gradient(to bottom,#050607 0,rgba(5,6,7,.78) 30px,rgba(5,6,7,.32) 70px,transparent 112px),linear-gradient(to top,#11161c 0,rgba(17,22,28,.76) 26px,transparent 78px),radial-gradient(ellipse at 15% 28%,rgba(193,158,91,.18),transparent 48%),radial-gradient(ellipse at 84% 72%,rgba(112,132,153,.18),transparent 52%),#11161c;}
+html[data-theme="dark"] .llm-demo-section:after{background:linear-gradient(to bottom,#050607 0,rgba(5,6,7,.78) 30px,rgba(5,6,7,.32) 70px,transparent 112px),linear-gradient(112deg,transparent 28%,rgba(193,158,91,.22) 42%,rgba(190,201,211,.18) 49%,rgba(100,125,149,.24) 57%,transparent 72%);}
+html[data-theme="dark"] .arch-live-status{background:linear-gradient(110deg,var(--card),var(--bg-soft));}
+html[data-theme="dark"] .architecture-stage-bg{fill:#151c24;stroke:#35414d;}
+html[data-theme="dark"] .architecture-stage-title{fill:#d7e1eb;}
+html[data-theme="dark"] .architecture-stage-caption,html[data-theme="dark"] .architecture-route-label{fill:#aab5c1;}
+html[data-theme="dark"] .architecture-caption{fill:#d0d9e2;}
+html[data-theme="dark"] .architecture-edge-label{fill:#c0b4ff;stroke:#11161c;}
+html[data-theme="dark"] .architecture-group-label{fill:#c0b4ff;}
+html[data-theme="dark"] .architecture-walkthrough{background:linear-gradient(120deg,#171e26,#131920);}
+html[data-theme="dark"] .architecture-progress{background:#303a45;}
+html[data-theme="dark"] .architecture-detail{border-color:#303a45;background:#171e26;}
+html[data-theme="dark"] .architecture-detail-label{color:#c1cbd6;}
+html[data-theme="dark"] .architecture-mini-wire{stroke:#72808e;}
+html[data-theme="dark"] .architecture-mini-flow{fill:#72808e;}
+html[data-theme="dark"] .architecture-mini-node{stroke:#8492a1;}
+html[data-theme="dark"] .architecture-note{background:#1c1c2a;color:var(--text-soft);}
+html[data-theme="dark"] .architecture-note strong{color:var(--text);}
+html[data-theme="dark"] .architecture-walkthrough-controls button{background:#1b232c;}
+html[data-theme="dark"] .card:hover,html[data-theme="dark"] .model-card:hover{border-color:#52606f;}
+html[data-theme="dark"] .auth-google,html[data-theme="dark"] .auth-form input,html[data-theme="dark"] .auth-mode.active,
+html[data-theme="dark"] .auth-avatar-picker,html[data-theme="dark"] .auth-profile .auth-avatar-option,
+html[data-theme="dark"] .auth-profile .auth-avatar-google,html[data-theme="dark"] .auth-link-google{background:var(--card);color:var(--text);}
+html[data-theme="dark"] .auth-status[data-kind="error"]{background:#2b1d1d;color:#f0b5ae;}
+html[data-theme="dark"] .auth-status[data-kind="success"]{background:#17291f;color:#a6dfb4;}
+html[data-theme="dark"] .auth-strength-track{background:#303a45;}
+html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{background:#25283c;}
 </style>
 <link rel="stylesheet" href="sinokai-guide-widget.css">
 <!-- Backend is a separate Render service; point this at its deployed URL. -->
@@ -594,7 +654,11 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
         <img id="authNavPhoto" class="nav-account-photo" alt="" hidden referrerpolicy="no-referrer">
       </button>
       <button id="authSignOut" class="nav-login" type="button" hidden>Sign out</button>
-      <a href="#contact" class="btn btn-primary">Start a Project</a>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Switch to dark theme">
+        <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.5A8.5 8.5 0 0 1 8.5 3.8 8.5 8.5 0 1 0 20.2 15.5Z"/></svg>
+        <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      </button>
+      <a href="#contact" class="btn btn-primary project-cta"><span>Start a Project</span><svg class="project-cta-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10m-4-4 4 4-4 4"/></svg></a>
     </div>
   </nav>
 </header>
@@ -1073,10 +1137,15 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
   var openingStart = performance.now();
   var trail = [];
   var framePending = false;
+  var MAX_TRAIL = 14;
+  var TRAIL_MIN_INTERVAL = 40;
+  var lastTrailTime = 0;
+  var lastDrawTime = 0;
+  var isVisible = true;
 
   function resize() {
     var rect = hero.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
     canvas.width = Math.round(width * dpr);
@@ -1084,6 +1153,10 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
     canvas.style.width = width + "px";
     canvas.style.height = height + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Blur is applied once to the whole canvas via a cheap, GPU-composited
+    // CSS filter instead of per-shape ctx.filter (which forced a separate
+    // software blur pass for every single blob fill, every frame).
+    canvas.style.filter = "blur(" + Math.max(14, Math.min(30, width * .022)) + "px)";
     requestDraw();
   }
 
@@ -1109,10 +1182,20 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
       draw();
       return;
     }
+    if (!isVisible || document.hidden) return;
     if (framePending) return;
     framePending = true;
-    window.requestAnimationFrame(function () {
+    window.requestAnimationFrame(function (ts) {
       framePending = false;
+      // While nothing is moving, the ambient blobs drift very slowly, so
+      // redrawing at full 60fps buys nothing visually. Cap idle updates to
+      // ~24fps to save CPU/GPU, and still catch up instantly once active.
+      var idle = !active && trail.length === 0;
+      if (idle && ts - lastDrawTime < 42) {
+        requestDraw();
+        return;
+      }
+      lastDrawTime = ts;
       draw();
     });
   }
@@ -1132,8 +1215,6 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
     var now = performance.now();
     trail = trail.filter(function (point) { return now - point.time < 1250; });
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = "#f7f7f5";
-    ctx.fillRect(0, 0, width, height);
     ctx.globalCompositeOperation = "source-over";
 
     var elapsed = now - openingStart;
@@ -1147,12 +1228,11 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
     var wake = active ? Math.min(1, Math.max(pointerForce, speed / 24)) : 0;
     var scale = Math.min(width, height);
 
-    ctx.filter = "blur(" + Math.max(14, Math.min(30, width * .022)) + "px)";
     ctx.globalAlpha = ease;
-    addBlob(width * .16, height * .20, scale * .24, scale * .20, "rgba(119,163,255,ALPHA)", .07);
-    addBlob(width * .37, height * .30, scale * .23, scale * .18, "rgba(183,139,255,ALPHA)", .07);
-    addBlob(width * .77, height * .19, scale * .25, scale * .19, "rgba(255,172,196,ALPHA)", .05);
-    addBlob(width * .64, height * .44, scale * .20, scale * .16, "rgba(113,225,206,ALPHA)", .05);
+    addBlob(width * .16, height * .20, scale * .26, scale * .22, "rgba(64,124,255,ALPHA)", .30);
+    addBlob(width * .37, height * .30, scale * .25, scale * .20, "rgba(168,70,255,ALPHA)", .32);
+    addBlob(width * .77, height * .19, scale * .27, scale * .21, "rgba(255,80,190,ALPHA)", .24);
+    addBlob(width * .64, height * .44, scale * .22, scale * .18, "rgba(20,225,205,ALPHA)", .26);
 
     for (var i = 0; i < trail.length; i++) {
       var point = trail[i];
@@ -1160,7 +1240,7 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
       var trailAngle = Math.atan2(point.dy * height, point.dx * width);
       var trailRadius = scale * (.10 + life * .10 + point.strength * .04);
       var pigment = i % 3 === 0 ? "rgba(19,224,220,ALPHA)" : i % 3 === 1 ? "rgba(136,55,255,ALPHA)" : "rgba(53,92,255,ALPHA)";
-      addBlob(point.x * width, point.y * height, trailRadius * 1.2, trailRadius * .78, pigment, (.16 + point.strength * .15) * life, trailAngle);
+      addBlob(point.x * width, point.y * height, trailRadius * 1.2, trailRadius * .78, pigment, (.22 + point.strength * .18) * life, trailAngle);
     }
     if (active) {
       var angle = Math.atan2(directionY, directionX);
@@ -1169,9 +1249,8 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
       addBlob(px + Math.sin(angle) * scale * .05, py - Math.cos(angle) * scale * .05, scale * (.16 + wake * .06), scale * (.13 + wake * .05), "rgba(37,103,255,ALPHA)", .40 + wake * .18, angle - .2);
       addBlob(px, py, scale * (.19 + wake * .04), scale * (.15 + wake * .03), "rgba(0,235,222,ALPHA)", .76 + wake * .12, angle);
     } else if (!trail.length) {
-      addBlob(px, py, scale * .17, scale * .13, "rgba(185,172,246,ALPHA)", .09);
+      addBlob(px, py, scale * .19, scale * .15, "rgba(150,100,255,ALPHA)", .26);
     }
-    ctx.filter = "none";
     ctx.globalAlpha = 1;
 
     ctx.globalCompositeOperation = "source-over";
@@ -1191,12 +1270,16 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
     var rect = hero.getBoundingClientRect();
     pointer.x = (event.clientX - rect.left) / rect.width;
     pointer.y = (event.clientY - rect.top) / rect.height;
-    var last = trail[0];
-    var dx = last ? pointer.x - last.x : 0;
-    var dy = last ? pointer.y - last.y : 0;
-    pointerForce = Math.min(1, Math.sqrt(dx * dx * width * width + dy * dy * height * height) / 34);
-    trail.unshift({ x: pointer.x, y: pointer.y, dx: dx, dy: dy, strength: Math.min(1, Math.sqrt(dx * dx + dy * dy) * 220), time: performance.now() });
-    if (trail.length > 36) trail.pop();
+    var now = performance.now();
+    if (now - lastTrailTime >= TRAIL_MIN_INTERVAL) {
+      lastTrailTime = now;
+      var last = trail[0];
+      var dx = last ? pointer.x - last.x : 0;
+      var dy = last ? pointer.y - last.y : 0;
+      pointerForce = Math.min(1, Math.sqrt(dx * dx * width * width + dy * dy * height * height) / 34);
+      trail.unshift({ x: pointer.x, y: pointer.y, dx: dx, dy: dy, strength: Math.min(1, Math.sqrt(dx * dx + dy * dy) * 220), time: now });
+      if (trail.length > MAX_TRAIL) trail.pop();
+    }
     requestDraw();
   });
   hero.addEventListener("pointerleave", function () {
@@ -1204,6 +1287,21 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
     pointer.x = .68;
     pointer.y = .58;
     requestDraw();
+  });
+  window.addEventListener("sinokai:theme-change", requestDraw);
+
+  // Pause the whole loop when the hero is scrolled out of view or the tab
+  // is backgrounded — there is no reason to keep painting/blurring pixels
+  // nobody can see, and this is the biggest win for perceived smoothness
+  // elsewhere on the page (scrolling, typing, other animations).
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      isVisible = entries[0].isIntersecting;
+      if (isVisible) requestDraw();
+    }, { threshold: 0 }).observe(hero);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) requestDraw();
   });
 
   resize();
@@ -1571,6 +1669,34 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
       }
     }, 500);
   }
+})();
+</script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var toggle = document.getElementById("themeToggle");
+  if (!toggle) return;
+
+  function applyTheme(theme, save) {
+    var dark = theme === "dark";
+    root.setAttribute("data-theme", dark ? "dark" : "light");
+    toggle.setAttribute("aria-pressed", String(dark));
+    toggle.setAttribute("aria-label", "Dark theme");
+    toggle.title = dark ? "Switch to light theme" : "Switch to dark theme";
+    window.dispatchEvent(new CustomEvent("sinokai:theme-change", { detail: { theme: dark ? "dark" : "light" } }));
+    if (save) {
+      try {
+        window.localStorage.setItem("sinokai-theme", dark ? "dark" : "light");
+      } catch (error) {
+        console.warn("Sinokai could not save the theme preference.", error);
+      }
+    }
+  }
+
+  toggle.addEventListener("click", function () {
+    applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark", true);
+  });
+  applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light", false);
 })();
 </script>
 </body>
