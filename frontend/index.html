@@ -1219,7 +1219,7 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
     var midY = pts[Math.floor(pts.length / 2)].y;
     var grad = ctx.createLinearGradient(0, midY - topOffset, 0, midY + bottomOffset);
     grad.addColorStop(0, "rgba(" + band.light + ",0)");
-    grad.addColorStop(.22, "rgba(" + band.light + "," + (.55 * band.haze * ease) + ")");
+    grad.addColorStop(.22, "rgba(" + band.light + "," + (.72 * band.haze * ease) + ")");
     grad.addColorStop(.58, "rgba(" + band.mid + "," + (.88 * band.haze * ease) + ")");
     grad.addColorStop(1, "rgba(" + band.deep + ",0)");
 
@@ -1242,7 +1242,7 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
     ctx.lineTo(pts[0].x, pts[0].y + depth);
     ctx.closePath();
     var grad = ctx.createLinearGradient(0, pts[0].y, 0, pts[0].y + depth);
-    grad.addColorStop(0, "rgba(" + band.mid + "," + (.20 * band.haze * ease) + ")");
+    grad.addColorStop(0, "rgba(" + band.mid + "," + (.40 * band.haze * ease) + ")");
     grad.addColorStop(1, "rgba(" + band.deep + ",0)");
     ctx.fillStyle = grad;
     ctx.fill();
