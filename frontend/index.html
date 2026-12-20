@@ -1320,7 +1320,8 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
     ctx.globalCompositeOperation = "source-over";
 
     var elapsed = now - openingStart;
-    var opening = reducedMotion ? 1 : Math.min(1, elapsed / 1500);
+    var darkTheme = document.documentElement.getAttribute("data-theme") === "dark";
+    var opening = reducedMotion || darkTheme ? 1 : Math.min(1, elapsed / 1500);
     var ease = 1 - Math.pow(1 - opening, 3);
     var px = smooth.x * width;
     var py = smooth.y * height;
@@ -1335,7 +1336,7 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
       drawTube(BANDS[b], pts, ease);
     }
 
-    if (document.documentElement.getAttribute("data-theme") !== "dark") {
+    if (!darkTheme) {
       drawGlint(px, py, ease);
     }
 
