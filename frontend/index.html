@@ -64,6 +64,7 @@ h3{font-size:16px; font-weight:650; font-family:-apple-system,sans-serif;}
 .hero-copy .lead{font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif; color:#68727d; font-size:clamp(17px,1.6vw,21px); line-height:1.5;}
 .hero-actions{display:flex; gap:12px; margin-top:28px; flex-wrap:wrap;}
 .hero-section{position:relative;overflow:hidden;isolation:isolate;padding:44px 0 0;background:#f7f7f5;}
+.hero-fluid-canvas{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;}
 .hero-section:before,.hero-section:after{content:"";position:absolute;inset:-28%;z-index:0;pointer-events:none;}
 .hero-section:before{background:radial-gradient(ellipse at 18% 55%,rgba(74,135,255,.38),transparent 23%),radial-gradient(ellipse at 48% 25%,rgba(196,185,255,.34),transparent 26%),radial-gradient(ellipse at 78% 58%,rgba(245,176,168,.24),transparent 25%),radial-gradient(ellipse at 82% 18%,rgba(126,214,197,.16),transparent 22%);filter:blur(34px);transform:scale(.78);opacity:0;animation:mattered-opening 1.25s cubic-bezier(.2,.75,.2,1) .12s forwards,mattered-light-drift 15s ease-in-out 1.37s infinite alternate;}
 .hero-section:after{inset:-10%;opacity:.32;background:radial-gradient(circle at 20% 32%,rgba(91,155,255,.16),transparent 18%),radial-gradient(circle at 68% 68%,rgba(178,145,247,.14),transparent 20%),radial-gradient(circle at 84% 24%,rgba(108,211,184,.10),transparent 16%);filter:blur(18px);transform:scale(.72);animation:mattered-aura-open 1.7s cubic-bezier(.2,.75,.2,1) .28s forwards,mattered-aura-drift 20s ease-in-out 1.98s infinite alternate;}
@@ -721,6 +722,7 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
 <!-- HOME -->
 <div class="view" id="view-home">
   <section class="hero-section">
+    <canvas class="hero-fluid-canvas" aria-hidden="true"></canvas>
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <h1 class="serif">We don't depend on generic AI.<br>We engineer our own.</h1>
@@ -1060,6 +1062,81 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
 </footer>
 
 <script>
+(function () {
+  var hero = document.querySelector(".hero-section");
+  var canvas = hero && hero.querySelector(".hero-fluid-canvas");
+  if (!hero || !canvas) return;
+  var ctx = canvas.getContext("2d");
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var width = 0;
+  var height = 0;
+  var dpr = 1;
+  var pointer = { x: 0.68, y: 0.58 };
+  var smooth = { x: 0.68, y: 0.58 };
+  var active = false;
+
+  function resize() {
+    var rect = hero.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.max(1, rect.width);
+    height = Math.max(1, rect.height);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function addBlob(x, y, radius, color, alpha) {
+    var gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    gradient.addColorStop(0, color.replace("ALPHA", String(alpha)));
+    gradient.addColorStop(.42, color.replace("ALPHA", String(alpha * .72)));
+    gradient.addColorStop(1, color.replace("ALPHA", "0"));
+    ctx.fillStyle = gradient;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+
+  function draw() {
+    smooth.x += (pointer.x - smooth.x) * (active ? .075 : .018);
+    smooth.y += (pointer.y - smooth.y) * (active ? .075 : .018);
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = "#f7f7f5";
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = "multiply";
+
+    var px = smooth.x * width;
+    var py = smooth.y * height;
+    addBlob(px - width * .24, py - height * .08, width * .32, "rgba(93,145,255,ALPHA)", .24);
+    addBlob(px + width * .18, py - height * .08, width * .36, "rgba(190,175,248,ALPHA)", .22);
+    addBlob(px + width * .02, py + height * .22, width * .34, "rgba(248,176,168,ALPHA)", .18);
+    addBlob(width * .82, height * .18, width * .24, "rgba(126,214,197,ALPHA)", .12);
+
+    ctx.globalCompositeOperation = "source-over";
+    if (!reducedMotion) window.requestAnimationFrame(draw);
+  }
+
+  hero.addEventListener("pointerenter", function (event) {
+    active = true;
+    var rect = hero.getBoundingClientRect();
+    pointer.x = (event.clientX - rect.left) / rect.width;
+    pointer.y = (event.clientY - rect.top) / rect.height;
+  });
+  hero.addEventListener("pointermove", function (event) {
+    var rect = hero.getBoundingClientRect();
+    pointer.x = (event.clientX - rect.left) / rect.width;
+    pointer.y = (event.clientY - rect.top) / rect.height;
+  });
+  hero.addEventListener("pointerleave", function () {
+    active = false;
+    pointer.x = .68;
+    pointer.y = .58;
+  });
+
+  resize();
+  window.addEventListener("resize", resize, { passive: true });
+  draw();
+})();
+</script>
 (function(){
   var views = ["home","marketplace","custom","technology","how-we-work","contact"];
   var authStateReady = false;
