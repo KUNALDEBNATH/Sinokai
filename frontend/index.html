@@ -1335,7 +1335,9 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
       drawTube(BANDS[b], pts, ease);
     }
 
-    drawGlint(px, py, ease);
+    if (document.documentElement.getAttribute("data-theme") !== "dark") {
+      drawGlint(px, py, ease);
+    }
 
     if (!reducedMotion) requestDraw();
   }
