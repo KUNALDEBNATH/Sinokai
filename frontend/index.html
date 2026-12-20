@@ -88,6 +88,8 @@ h3{font-size:16px; font-weight:650; font-family:-apple-system,sans-serif;}
 .hero-copy .lead,.hero-copy .lead *{font-family:"DM Sans",sans-serif!important;}
 html:not([data-theme="dark"]) .hero-copy .lead{color:#36434f;font-family:"DM Sans",sans-serif!important;font-size:clamp(15px,1.25vw,17px);font-weight:700;letter-spacing:0;}
 html:not([data-theme="dark"]) .hero-copy .lead strong{color:var(--navy);font-weight:800;}
+.hero-copy .lead.is-typing::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-.12em;background:currentColor;animation:hero-typewriter-caret .8s step-end infinite;}
+@keyframes hero-typewriter-caret{50%{opacity:0}}
 .hero-actions{display:flex; gap:12px; margin-top:28px; flex-wrap:wrap;}
 .hero-section{position:relative;overflow:hidden;isolation:isolate;padding:60px 0 0;background:var(--hero-bg);}
 .hero-fluid-canvas{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;}
@@ -791,7 +793,7 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <h1 class="serif">We don't depend on generic AI.<br>We engineer our own.</h1>
-        <p class="lead">We build <strong>custom, domain-specific LLMs</strong> from the ground up and <strong>integrated RAG systems</strong> for your digital products and workflows. With <strong>private deployment, offline inference, and complete data control</strong>, our solutions transform proprietary knowledge into secure, scalable intelligence without compromising data privacy or operational control.</p>
+        <p class="lead" data-typewriter>We build <strong>custom, domain-specific LLMs</strong> from the ground up and <strong>integrated RAG systems</strong> for your digital products and workflows. With <strong>private deployment, offline inference, and complete data control</strong>, our solutions transform proprietary knowledge into secure, scalable intelligence without compromising data privacy or operational control.</p>
         <div class="hero-actions">
           <a href="#marketplace" class="btn btn-primary">Explore AI Models</a>
           <a href="#technology" class="btn" style="background:var(--card);">See How It Works</a>
@@ -1603,6 +1605,7 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
 <script src="firebase-config.js"></script>
 <script type="module" src="firebase-auth.js"></script>
 <script src="architecture-animation.js?v=3"></script>
+<script src="dist/hero-typewriter.js?v=1"></script>
 <script src="sinokai-guide-widget.js"></script>
 <script>
 (function(){

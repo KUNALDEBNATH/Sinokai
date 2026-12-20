@@ -14,6 +14,6 @@ services:
   - type: web
     name: sinokai-frontend
     runtime: static
-    rootDir: frontend
-    buildCommand: ""
-    staticPublishPath: .
+    rootDir: .
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: frontend

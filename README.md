@@ -3,8 +3,9 @@
 ```
 sinokai_project/
 ├── render.yaml              # one blueprint, two Render services
-├── frontend/                # static site — its own deploy, no build step
-│   ├── index.html           # your site, untouched except for 4 added lines
+├── frontend/                # static site — TypeScript compiled during deploy
+│   ├── index.html
+│   ├── src/hero-typewriter.ts
 │   ├── sinokai-guide-widget.js   # NEW — floating chat bubble, calls the backend
 │   ├── sinokai-guide-widget.css  # NEW
 │   ├── sinokai-logo.png / plaster-wall-pattern.svg / firebase-*.js   # unchanged
@@ -27,8 +28,9 @@ sinokai_project/
 
 **Why two services, not one.** You asked for frontend and backend kept
 separate, and on Render this is also the cleanest fit: the frontend is a
-free static site with zero build step; the backend is the only thing
-that needs a Python runtime and RAM. They talk over CORS
+free static site that compiles its small TypeScript typewriter at build
+time; the backend is the only service that needs a Python runtime and
+RAM. They talk over CORS
 (`FRONTEND_ORIGIN` on the backend, the `sinokai-guide-api` meta tag on
 the frontend) — nothing else couples them.
 
@@ -77,9 +79,10 @@ cd backend
 pip install -r requirements-lean.txt
 python manage.py runserver 0.0.0.0:8001   # or: gunicorn sinokai_backend.wsgi
 
-# Frontend — any static server, e.g.:
-cd frontend
-python -m http.server 5500
+# Frontend — run from the repository root:
+npm ci
+npm run build
+python -m http.server 5500 --directory frontend
 ```
 Set the `sinokai-guide-api` meta tag in `frontend/index.html` (or
 `window.SINOKAI_GUIDE_API`) to wherever the backend actually ends up —

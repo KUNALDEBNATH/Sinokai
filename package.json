@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "tsc --project frontend/tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}
