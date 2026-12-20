@@ -1124,28 +1124,172 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
   var canvas = hero && hero.querySelector(".hero-fluid-canvas");
   if (!hero || !canvas) return;
   var ctx = canvas.getContext("2d");
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
   var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var width = 0;
   var height = 0;
   var dpr = 1;
   var pointer = { x: 0.62, y: 0.50 };
   var smooth = { x: 0.62, y: 0.50 };
-  var previous = { x: 0.62, y: 0.50 };
-  var velocity = { x: 0, y: 0 };
-  var pointerForce = 0;
   var active = false;
   var openingStart = performance.now();
-  var trail = [];
   var framePending = false;
-  var MAX_TRAIL = 14;
-  var TRAIL_MIN_INTERVAL = 40;
-  var lastTrailTime = 0;
   var lastDrawTime = 0;
   var isVisible = true;
 
+  var FOAM = "255,255,255";
+
+  function speck(x, salt) {
+    var v = Math.sin(x * 12.9898 + salt * 78.233) * 43758.5453;
+    return v - Math.floor(v);
+  }
+
+  // --- Swell bands, back to front, each its own color: a cool blue
+  // furthest back, violet in the middle, teal up front — a spectrum
+  // instead of one hue, with each band lit the same way (highlight,
+  // shaded underside, colored glow) so the color is the only thing
+  // that changes between them, not the lighting model. ---
+  var BANDS = [
+    {
+      y: .17, amp: .026, depth: .15, speed: .00010, freq: .0023, thick: 2.2, haze: .62, parallax: .010,
+      light: "168,196,255", mid: "63,110,230", deep: "16,30,95", glow: "70,120,235"
+    },
+    {
+      y: .45, amp: .042, depth: .20, speed: -.00008, freq: .0017, thick: 3.4, haze: .86, parallax: .024,
+      light: "214,184,255", mid: "146,92,246", deep: "48,20,96", glow: "160,100,250"
+    },
+    {
+      y: .76, amp: .056, depth: .26, speed: .00006, freq: .0012, thick: 4.8, haze: 1, parallax: .040,
+      light: "168,255,235", mid: "20,190,170", deep: "4,56,52", glow: "30,220,195"
+    }
+  ];
+
+  function bandPoints(band, now, px, py, parX, parY) {
+    var baseY = height * band.y + parY * band.parallax;
+    var amp = Math.min(width, height) * band.amp;
+    var phase = now * band.speed;
+    var influence = width * .17;
+    var pts = [];
+    var step = Math.max(8, width / 110);
+    // Sampling bounds are fixed and generous, regardless of cursor
+    // position — the parallax offset below only ever nudges the path by
+    // a few percent of the width, so this margin always covers it. (The
+    // previous version tied the start of the sampling range itself to
+    // the cursor offset, which could shift the start point past the
+    // canvas edge entirely at the far left, leaving a visible gap — or
+    // an empty point array, which crashed the draw call.)
+    var margin = Math.max(width * .10, 60);
+    var hOffset = parX * band.parallax;
+    for (var x = -margin; x <= width + margin; x += step) {
+      var wave = Math.sin(x * band.freq + phase) * amp
+        + Math.sin(x * band.freq * 2.3 + phase * 1.6 + 1.1) * amp * .3
+        + Math.sin(x * band.freq * .5 - phase * .7) * amp * .18;
+      var plotX = x + hOffset;
+      var dx = px - plotX;
+      var bulge = Math.exp(-(dx * dx) / (2 * influence * influence)) * (py - baseY) * .5;
+      pts.push({ x: plotX, y: baseY + wave + bulge });
+    }
+    return pts;
+  }
+
+  // The glossy tube: highlight on top, shaded underside, one gradient so
+  // it reads as a rounded cross-section — plus a soft colored glow
+  // thrown around the whole shape so it looks lit from inside and lifts
+  // off the page rather than sitting flat on it.
+  function drawTube(band, pts, ease) {
+    var topOffset = band.thick * .85;
+    var bottomOffset = band.thick * 2.6;
+    var i;
+    ctx.beginPath();
+    for (i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      if (i === 0) ctx.moveTo(p.x, p.y - topOffset); else ctx.lineTo(p.x, p.y - topOffset);
+    }
+    for (i = pts.length - 1; i >= 0; i--) {
+      var q = pts[i];
+      ctx.lineTo(q.x, q.y + bottomOffset);
+    }
+    ctx.closePath();
+    var midY = pts[Math.floor(pts.length / 2)].y;
+    var grad = ctx.createLinearGradient(0, midY - topOffset, 0, midY + bottomOffset);
+    grad.addColorStop(0, "rgba(" + FOAM + "," + (.55 * band.haze * ease) + ")");
+    grad.addColorStop(.2, "rgba(" + band.light + "," + (.85 * band.haze * ease) + ")");
+    grad.addColorStop(.58, "rgba(" + band.mid + "," + (.88 * band.haze * ease) + ")");
+    grad.addColorStop(1, "rgba(" + band.deep + ",0)");
+
+    ctx.save();
+    ctx.shadowColor = "rgba(" + band.glow + "," + (.55 * band.haze * ease) + ")";
+    ctx.shadowBlur = Math.min(width, height) * .016;
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.restore();
+
+    // A crisp bright line right at the crest — the edge catching the
+    // most light, the thing that makes a tube read as round, not flat.
+    ctx.beginPath();
+    for (i = 0; i < pts.length; i++) {
+      var hp = pts[i];
+      if (i === 0) ctx.moveTo(hp.x, hp.y - topOffset * .9); else ctx.lineTo(hp.x, hp.y - topOffset * .9);
+    }
+    ctx.strokeStyle = "rgba(" + FOAM + "," + (.55 * band.haze * ease) + ")";
+    ctx.lineWidth = Math.max(1, band.thick * .35);
+    ctx.stroke();
+  }
+
+  // The wash of color falling away beneath each crest toward the trough.
+  function drawBody(band, pts, ease) {
+    var depth = height * band.depth;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y + depth);
+    ctx.lineTo(pts[0].x, pts[0].y + depth);
+    ctx.closePath();
+    var grad = ctx.createLinearGradient(0, pts[0].y, 0, pts[0].y + depth);
+    grad.addColorStop(0, "rgba(" + band.mid + "," + (.20 * band.haze * ease) + ")");
+    grad.addColorStop(1, "rgba(" + band.deep + ",0)");
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  function drawFoamDashes(band, pts, ease) {
+    var dashStep = Math.max(3, Math.floor(pts.length / 16));
+    for (var i = 0; i < pts.length - dashStep; i += dashStep) {
+      var a = pts[i], b = pts[Math.min(pts.length - 1, i + Math.max(1, Math.floor(dashStep * .55)))];
+      var bright = speck(a.x, band.y * 97 + Math.floor(performance.now() / 900));
+      if (bright < .42) continue;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y - band.thick * .85);
+      ctx.lineTo(b.x, b.y - band.thick * .85);
+      ctx.strokeStyle = "rgba(" + FOAM + "," + (bright * .6 * band.haze * ease) + ")";
+      ctx.lineWidth = band.thick * .55;
+      ctx.stroke();
+    }
+  }
+
+  // A moving sheen tracking the cursor, like light reflecting off a wet
+  // surface — the strongest single cue that this is glossy and 3D.
+  function drawGlint(px, py, ease) {
+    var r = Math.min(width, height) * .65;
+    var grad = ctx.createRadialGradient(px, py, 0, px, py, r);
+    grad.addColorStop(0, "rgba(" + FOAM + "," + (.20 * ease) + ")");
+    grad.addColorStop(.35, "rgba(" + FOAM + "," + (.06 * ease) + ")");
+    grad.addColorStop(1, "rgba(" + FOAM + ",0)");
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+  }
+
   function resize() {
     var rect = hero.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // Render at full device resolution — no capped-down DPR, no CSS blur
+    // filter. Every shape here already feathers its own edges where it
+    // needs to (gradients, the glow on the tubes); a blanket blur on top
+    // was softening the crisp highlight lines that give the waves depth.
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
     canvas.width = Math.round(width * dpr);
@@ -1153,28 +1297,8 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
     canvas.style.width = width + "px";
     canvas.style.height = height + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // Blur is applied once to the whole canvas via a cheap, GPU-composited
-    // CSS filter instead of per-shape ctx.filter (which forced a separate
-    // software blur pass for every single blob fill, every frame).
-    canvas.style.filter = "blur(" + Math.max(14, Math.min(30, width * .022)) + "px)";
+    canvas.style.filter = "none";
     requestDraw();
-  }
-
-  function addBlob(x, y, radiusX, radiusY, color, alpha, angle) {
-    var radius = Math.max(radiusX, radiusY);
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle || 0);
-    ctx.scale(radiusX / radius, radiusY / radius);
-    var gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
-    gradient.addColorStop(0, color.replace("ALPHA", String(alpha)));
-    gradient.addColorStop(.42, color.replace("ALPHA", String(alpha * .72)));
-    gradient.addColorStop(1, color.replace("ALPHA", "0"));
-    ctx.fillStyle = gradient;
-    ctx.beginPath();
-    ctx.arc(0, 0, radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
   }
 
   function requestDraw() {
@@ -1187,10 +1311,7 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
     framePending = true;
     window.requestAnimationFrame(function (ts) {
       framePending = false;
-      // While nothing is moving, the ambient blobs drift very slowly, so
-      // redrawing at full 60fps buys nothing visually. Cap idle updates to
-      // ~24fps to save CPU/GPU, and still catch up instantly once active.
-      var idle = !active && trail.length === 0;
+      var idle = !active;
       if (idle && ts - lastDrawTime < 42) {
         requestDraw();
         return;
@@ -1201,20 +1322,21 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
   }
 
   function draw() {
-    previous.x = smooth.x;
-    previous.y = smooth.y;
     if (reducedMotion) {
       smooth.x = pointer.x;
       smooth.y = pointer.y;
     } else {
-      smooth.x += (pointer.x - smooth.x) * (active ? .19 : .025);
-      smooth.y += (pointer.y - smooth.y) * (active ? .19 : .025);
+      smooth.x += (pointer.x - smooth.x) * (active ? .22 : .03);
+      smooth.y += (pointer.y - smooth.y) * (active ? .22 : .03);
     }
-    velocity.x = smooth.x - previous.x;
-    velocity.y = smooth.y - previous.y;
+
     var now = performance.now();
-    trail = trail.filter(function (point) { return now - point.time < 1250; });
     ctx.clearRect(0, 0, width, height);
+    // Resizing the canvas (setting .width/.height in resize()) silently
+    // resets all context state, including lineJoin/lineCap — so this is
+    // reapplied every frame rather than once at setup.
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
     ctx.globalCompositeOperation = "source-over";
 
     var elapsed = now - openingStart;
@@ -1222,39 +1344,20 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
     var ease = 1 - Math.pow(1 - opening, 3);
     var px = smooth.x * width;
     var py = smooth.y * height;
-    var directionX = velocity.x * width;
-    var directionY = velocity.y * height;
-    var speed = Math.sqrt(directionX * directionX + directionY * directionY);
-    var wake = active ? Math.min(1, Math.max(pointerForce, speed / 24)) : 0;
-    var scale = Math.min(width, height);
+    var parX = (smooth.x - .5) * width;
+    var parY = (smooth.y - .5) * height;
 
-    ctx.globalAlpha = ease;
-    addBlob(width * .16, height * .20, scale * .26, scale * .22, "rgba(64,124,255,ALPHA)", .30);
-    addBlob(width * .37, height * .30, scale * .25, scale * .20, "rgba(168,70,255,ALPHA)", .32);
-    addBlob(width * .77, height * .19, scale * .27, scale * .21, "rgba(255,80,190,ALPHA)", .24);
-    addBlob(width * .64, height * .44, scale * .22, scale * .18, "rgba(20,225,205,ALPHA)", .26);
-
-    for (var i = 0; i < trail.length; i++) {
-      var point = trail[i];
-      var life = Math.max(0, 1 - (now - point.time) / 1250);
-      var trailAngle = Math.atan2(point.dy * height, point.dx * width);
-      var trailRadius = scale * (.10 + life * .10 + point.strength * .04);
-      var pigment = i % 3 === 0 ? "rgba(19,224,220,ALPHA)" : i % 3 === 1 ? "rgba(136,55,255,ALPHA)" : "rgba(53,92,255,ALPHA)";
-      addBlob(point.x * width, point.y * height, trailRadius * 1.2, trailRadius * .78, pigment, (.22 + point.strength * .18) * life, trailAngle);
+    var b, pts;
+    for (b = 0; b < BANDS.length; b++) {
+      pts = bandPoints(BANDS[b], now, px, py, parX, parY);
+      if (!pts || pts.length < 2) continue;
+      drawBody(BANDS[b], pts, ease);
+      drawTube(BANDS[b], pts, ease);
+      drawFoamDashes(BANDS[b], pts, ease);
     }
-    if (active) {
-      var angle = Math.atan2(directionY, directionX);
-      var plumeLength = scale * (.08 + wake * .12);
-      addBlob(px - Math.cos(angle) * plumeLength, py - Math.sin(angle) * plumeLength, scale * (.26 + wake * .10), scale * (.18 + wake * .07), "rgba(145,53,255,ALPHA)", .48 + wake * .24, angle + .16);
-      addBlob(px + Math.sin(angle) * scale * .05, py - Math.cos(angle) * scale * .05, scale * (.16 + wake * .06), scale * (.13 + wake * .05), "rgba(37,103,255,ALPHA)", .40 + wake * .18, angle - .2);
-      addBlob(px, py, scale * (.19 + wake * .04), scale * (.15 + wake * .03), "rgba(0,235,222,ALPHA)", .76 + wake * .12, angle);
-    } else if (!trail.length) {
-      addBlob(px, py, scale * .19, scale * .15, "rgba(150,100,255,ALPHA)", .26);
-    }
-    ctx.globalAlpha = 1;
 
-    ctx.globalCompositeOperation = "source-over";
-    pointerForce *= .94;
+    drawGlint(px, py, ease);
+
     if (!reducedMotion) requestDraw();
   }
 
@@ -1270,16 +1373,6 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
     var rect = hero.getBoundingClientRect();
     pointer.x = (event.clientX - rect.left) / rect.width;
     pointer.y = (event.clientY - rect.top) / rect.height;
-    var now = performance.now();
-    if (now - lastTrailTime >= TRAIL_MIN_INTERVAL) {
-      lastTrailTime = now;
-      var last = trail[0];
-      var dx = last ? pointer.x - last.x : 0;
-      var dy = last ? pointer.y - last.y : 0;
-      pointerForce = Math.min(1, Math.sqrt(dx * dx * width * width + dy * dy * height * height) / 34);
-      trail.unshift({ x: pointer.x, y: pointer.y, dx: dx, dy: dy, strength: Math.min(1, Math.sqrt(dx * dx + dy * dy) * 220), time: now });
-      if (trail.length > MAX_TRAIL) trail.pop();
-    }
     requestDraw();
   });
   hero.addEventListener("pointerleave", function () {
@@ -1290,10 +1383,6 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
   });
   window.addEventListener("sinokai:theme-change", requestDraw);
 
-  // Pause the whole loop when the hero is scrolled out of view or the tab
-  // is backgrounded — there is no reason to keep painting/blurring pixels
-  // nobody can see, and this is the biggest win for perceived smoothness
-  // elsewhere on the page (scrolling, typing, other animations).
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
       isVisible = entries[0].isIntersecting;
