@@ -1068,10 +1068,11 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
   var smooth = { x: 0.62, y: 0.50 };
   var previous = { x: 0.62, y: 0.50 };
   var velocity = { x: 0, y: 0 };
+  var pointerForce = 0;
   var active = false;
   var openingStart = performance.now();
   var trail = [];
-  var trail = [];
+  var framePending = false;
 
   function resize() {
     var rect = hero.getBoundingClientRect();
@@ -1083,12 +1084,14 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
     canvas.style.width = width + "px";
     canvas.style.height = height + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    requestDraw();
   }
 
-  function addBlob(x, y, radiusX, radiusY, color, alpha) {
+  function addBlob(x, y, radiusX, radiusY, color, alpha, angle) {
     var radius = Math.max(radiusX, radiusY);
     ctx.save();
     ctx.translate(x, y);
+    ctx.rotate(angle || 0);
     ctx.scale(radiusX / radius, radiusY / radius);
     var gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
     gradient.addColorStop(0, color.replace("ALPHA", String(alpha)));
@@ -1101,49 +1104,79 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
     ctx.restore();
   }
 
+  function requestDraw() {
+    if (reducedMotion) {
+      draw();
+      return;
+    }
+    if (framePending) return;
+    framePending = true;
+    window.requestAnimationFrame(function () {
+      framePending = false;
+      draw();
+    });
+  }
+
   function draw() {
     previous.x = smooth.x;
     previous.y = smooth.y;
-    smooth.x += (pointer.x - smooth.x) * (active ? .082 : .014);
-    smooth.y += (pointer.y - smooth.y) * (active ? .082 : .014);
+    if (reducedMotion) {
+      smooth.x = pointer.x;
+      smooth.y = pointer.y;
+    } else {
+      smooth.x += (pointer.x - smooth.x) * (active ? .19 : .025);
+      smooth.y += (pointer.y - smooth.y) * (active ? .19 : .025);
+    }
     velocity.x = smooth.x - previous.x;
     velocity.y = smooth.y - previous.y;
+    var now = performance.now();
+    trail = trail.filter(function (point) { return now - point.time < 1250; });
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = "#f7f7f5";
     ctx.fillRect(0, 0, width, height);
     ctx.globalCompositeOperation = "source-over";
 
-    var elapsed = performance.now() - openingStart;
+    var elapsed = now - openingStart;
     var opening = reducedMotion ? 1 : Math.min(1, elapsed / 1500);
     var ease = 1 - Math.pow(1 - opening, 3);
     var px = smooth.x * width;
     var py = smooth.y * height;
-    var wake = active ? Math.min(1, Math.sqrt(velocity.x * velocity.x + velocity.y * velocity.y) * 18) : 0;
+    var directionX = velocity.x * width;
+    var directionY = velocity.y * height;
+    var speed = Math.sqrt(directionX * directionX + directionY * directionY);
+    var wake = active ? Math.min(1, Math.max(pointerForce, speed / 24)) : 0;
+    var scale = Math.min(width, height);
 
-    ctx.filter = "blur(" + Math.max(12, width * .018) + "px)";
+    ctx.filter = "blur(" + Math.max(14, Math.min(30, width * .022)) + "px)";
     ctx.globalAlpha = ease;
-    addBlob(width * .18, height * .50, width * .33, height * .31, "rgba(82,135,255,ALPHA)", .34);
-    addBlob(width * .43, height * .34, width * .28, height * .26, "rgba(181,168,244,ALPHA)", .32);
-    addBlob(width * .73, height * .54, width * .30, height * .30, "rgba(243,170,176,ALPHA)", .26);
-    addBlob(width * .68, height * .16, width * .19, height * .18, "rgba(118,205,184,ALPHA)", .14);
+    addBlob(width * .16, height * .20, scale * .24, scale * .20, "rgba(119,163,255,ALPHA)", .07);
+    addBlob(width * .37, height * .30, scale * .23, scale * .18, "rgba(183,139,255,ALPHA)", .07);
+    addBlob(width * .77, height * .19, scale * .25, scale * .19, "rgba(255,172,196,ALPHA)", .05);
+    addBlob(width * .64, height * .44, scale * .20, scale * .16, "rgba(113,225,206,ALPHA)", .05);
 
+    for (var i = 0; i < trail.length; i++) {
+      var point = trail[i];
+      var life = Math.max(0, 1 - (now - point.time) / 1250);
+      var trailAngle = Math.atan2(point.dy * height, point.dx * width);
+      var trailRadius = scale * (.10 + life * .10 + point.strength * .04);
+      var pigment = i % 3 === 0 ? "rgba(19,224,220,ALPHA)" : i % 3 === 1 ? "rgba(136,55,255,ALPHA)" : "rgba(53,92,255,ALPHA)";
+      addBlob(point.x * width, point.y * height, trailRadius * 1.2, trailRadius * .78, pigment, (.16 + point.strength * .15) * life, trailAngle);
+    }
     if (active) {
-      addBlob(px - velocity.x * width * 1.8, py - velocity.y * height * 1.8, width * (.18 + wake * .08), height * (.18 + wake * .07), "rgba(92,146,255,ALPHA)", .20);
-      addBlob(px + velocity.y * width * 1.2, py - velocity.x * height * 1.2, width * (.20 + wake * .05), height * (.19 + wake * .06), "rgba(191,174,246,ALPHA)", .22);
-      addBlob(px + velocity.x * width * 1.5, py + velocity.y * height * 1.5, width * (.18 + wake * .07), height * (.17 + wake * .06), "rgba(248,176,168,ALPHA)", .18);
-      for (var i = 0; i < trail.length; i++) {
-        var point = trail[i];
-        var life = 1 - i / trail.length;
-        addBlob(point.x * width, point.y * height, width * (.09 + life * .09), height * (.08 + life * .09), i % 3 === 0 ? "rgba(92,146,255,ALPHA)" : i % 3 === 1 ? "rgba(191,174,246,ALPHA)" : "rgba(248,176,168,ALPHA)", .10 * life);
-      }
-    } else {
-      addBlob(px, py, width * .18, height * .16, "rgba(185,172,246,ALPHA)", .14);
+      var angle = Math.atan2(directionY, directionX);
+      var plumeLength = scale * (.08 + wake * .12);
+      addBlob(px - Math.cos(angle) * plumeLength, py - Math.sin(angle) * plumeLength, scale * (.26 + wake * .10), scale * (.18 + wake * .07), "rgba(145,53,255,ALPHA)", .48 + wake * .24, angle + .16);
+      addBlob(px + Math.sin(angle) * scale * .05, py - Math.cos(angle) * scale * .05, scale * (.16 + wake * .06), scale * (.13 + wake * .05), "rgba(37,103,255,ALPHA)", .40 + wake * .18, angle - .2);
+      addBlob(px, py, scale * (.19 + wake * .04), scale * (.15 + wake * .03), "rgba(0,235,222,ALPHA)", .76 + wake * .12, angle);
+    } else if (!trail.length) {
+      addBlob(px, py, scale * .17, scale * .13, "rgba(185,172,246,ALPHA)", .09);
     }
     ctx.filter = "none";
     ctx.globalAlpha = 1;
 
     ctx.globalCompositeOperation = "source-over";
-    if (!reducedMotion) window.requestAnimationFrame(draw);
+    pointerForce *= .94;
+    if (!reducedMotion) requestDraw();
   }
 
   hero.addEventListener("pointerenter", function (event) {
@@ -1151,18 +1184,26 @@ footer{border-top:1px solid var(--line); padding:40px 0 28px;}
     var rect = hero.getBoundingClientRect();
     pointer.x = (event.clientX - rect.left) / rect.width;
     pointer.y = (event.clientY - rect.top) / rect.height;
+    requestDraw();
   });
   hero.addEventListener("pointermove", function (event) {
+    active = true;
     var rect = hero.getBoundingClientRect();
     pointer.x = (event.clientX - rect.left) / rect.width;
     pointer.y = (event.clientY - rect.top) / rect.height;
-    trail.unshift({ x: pointer.x, y: pointer.y });
-    if (trail.length > 24) trail.pop();
+    var last = trail[0];
+    var dx = last ? pointer.x - last.x : 0;
+    var dy = last ? pointer.y - last.y : 0;
+    pointerForce = Math.min(1, Math.sqrt(dx * dx * width * width + dy * dy * height * height) / 34);
+    trail.unshift({ x: pointer.x, y: pointer.y, dx: dx, dy: dy, strength: Math.min(1, Math.sqrt(dx * dx + dy * dy) * 220), time: performance.now() });
+    if (trail.length > 36) trail.pop();
+    requestDraw();
   });
   hero.addEventListener("pointerleave", function () {
     active = false;
     pointer.x = .68;
     pointer.y = .58;
+    requestDraw();
   });
 
   resize();
