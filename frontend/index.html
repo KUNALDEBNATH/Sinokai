@@ -1145,28 +1145,23 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
   var active = false;
   var openingStart = performance.now();
   var framePending = false;
-  var lastDrawTime = 0;
   var isVisible = true;
 
   var FOAM = "255,255,255";
 
-  // --- Swell bands, back to front, each its own color: a cool blue
-  // furthest back, violet in the middle, teal up front — a spectrum
-  // instead of one hue, with each band lit the same way (highlight,
-  // shaded underside, colored glow) so the color is the only thing
-  // that changes between them, not the lighting model. ---
+  // Swell bands, back to front: blue, violet, then teal.
   var BANDS = [
     {
-      y: .17, amp: .026, depth: .15, speed: .00010, freq: .0023, thick: 2.2, haze: .62, parallax: .010,
-      light: "168,196,255", mid: "63,110,230", deep: "16,30,95", glow: "70,120,235"
+      y: .17, amp: .026, depth: .15, speed: .00010, freq: .0023, haze: .62, parallax: .010,
+      mid: "63,110,230", deep: "16,30,95"
     },
     {
-      y: .45, amp: .042, depth: .20, speed: -.00008, freq: .0017, thick: 3.4, haze: .86, parallax: .024,
-      light: "214,184,255", mid: "146,92,246", deep: "48,20,96", glow: "160,100,250"
+      y: .45, amp: .042, depth: .20, speed: -.00008, freq: .0017, haze: .86, parallax: .024,
+      mid: "146,92,246", deep: "48,20,96"
     },
     {
-      y: .76, amp: .056, depth: .26, speed: .00006, freq: .0012, thick: 4.8, haze: 1, parallax: .040,
-      light: "168,255,235", mid: "20,190,170", deep: "4,56,52", glow: "30,220,195"
+      y: .76, amp: .056, depth: .26, speed: .00006, freq: .0012, haze: 1, parallax: .040,
+      mid: "20,190,170", deep: "4,56,52"
     }
   ];
 
@@ -1198,51 +1193,21 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
     return pts;
   }
 
-  // The glossy tube: highlight on top, shaded underside, one gradient so
-  // it reads as a rounded cross-section — plus a soft colored glow
-  // thrown around the whole shape so it looks lit from inside and lifts
-  // off the page rather than sitting flat on it.
-  function drawTube(band, pts, ease) {
-    var topOffset = band.thick * .85;
-    var bottomOffset = band.thick * 2.6;
-    var i;
-    ctx.beginPath();
-    for (i = 0; i < pts.length; i++) {
-      var p = pts[i];
-      if (i === 0) ctx.moveTo(p.x, p.y - topOffset); else ctx.lineTo(p.x, p.y - topOffset);
-    }
-    for (i = pts.length - 1; i >= 0; i--) {
-      var q = pts[i];
-      ctx.lineTo(q.x, q.y + bottomOffset);
-    }
-    ctx.closePath();
-    var midY = pts[Math.floor(pts.length / 2)].y;
-    var grad = ctx.createLinearGradient(0, midY - topOffset, 0, midY + bottomOffset);
-    grad.addColorStop(0, "rgba(" + band.light + ",0)");
-    grad.addColorStop(.22, "rgba(" + band.light + "," + (.72 * band.haze * ease) + ")");
-    grad.addColorStop(.58, "rgba(" + band.mid + "," + (.88 * band.haze * ease) + ")");
-    grad.addColorStop(1, "rgba(" + band.deep + ",0)");
-
-    ctx.save();
-    ctx.shadowColor = "rgba(" + band.glow + "," + (.55 * band.haze * ease) + ")";
-    ctx.shadowBlur = Math.min(width, height) * .016;
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.restore();
-
-  }
-
-  // The wash of color falling away beneath each crest toward the trough.
+  // Fade each swell in gradually at its crest and out beneath its trough.
   function drawBody(band, pts, ease) {
     var depth = height * band.depth;
+    var midY = pts[Math.floor(pts.length / 2)].y;
+    var crestFade = Math.max(24, Math.min(width, height) * .08);
     ctx.beginPath();
     ctx.moveTo(pts[0].x, pts[0].y);
     for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
     ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y + depth);
     ctx.lineTo(pts[0].x, pts[0].y + depth);
     ctx.closePath();
-    var grad = ctx.createLinearGradient(0, pts[0].y, 0, pts[0].y + depth);
-    grad.addColorStop(0, "rgba(" + band.mid + "," + (.40 * band.haze * ease) + ")");
+    var grad = ctx.createLinearGradient(0, midY - crestFade, 0, midY + depth);
+    grad.addColorStop(0, "rgba(" + band.mid + ",0)");
+    grad.addColorStop(.20, "rgba(" + band.mid + "," + (.12 * band.haze * ease) + ")");
+    grad.addColorStop(.42, "rgba(" + band.mid + "," + (.34 * band.haze * ease) + ")");
     grad.addColorStop(1, "rgba(" + band.deep + ",0)");
     ctx.fillStyle = grad;
     ctx.fill();
@@ -1265,10 +1230,7 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
 
   function resize() {
     var rect = hero.getBoundingClientRect();
-    // Render at full device resolution — no capped-down DPR, no CSS blur
-    // filter. Every shape here already feathers its own edges where it
-    // needs to (gradients, the glow on the tubes); a blanket blur on top
-    // was softening the crisp highlight lines that give the waves depth.
+    // Keep the canvas sharp; the swell gradients soften their own edges.
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
@@ -1289,14 +1251,8 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
     if (!isVisible || document.hidden) return;
     if (framePending) return;
     framePending = true;
-    window.requestAnimationFrame(function (ts) {
+    window.requestAnimationFrame(function () {
       framePending = false;
-      var idle = !active;
-      if (idle && ts - lastDrawTime < 42) {
-        requestDraw();
-        return;
-      }
-      lastDrawTime = ts;
       draw();
     });
   }
@@ -1333,7 +1289,6 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
       pts = bandPoints(BANDS[b], now, px, py, parX, parY);
       if (!pts || pts.length < 2) continue;
       drawBody(BANDS[b], pts, ease);
-      drawTube(BANDS[b], pts, ease);
     }
 
     if (!darkTheme) {
