@@ -1188,6 +1188,7 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
       var plotX = x + hOffset;
       var dx = px - plotX;
       var bulge = Math.exp(-(dx * dx) / (2 * influence * influence)) * (py - baseY) * .5;
+      bulge = Math.max(-amp * .5, Math.min(amp * .5, bulge));
       pts.push({ x: plotX, y: baseY + wave + bulge });
     }
     return pts;
@@ -1209,8 +1210,11 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
     grad.addColorStop(.20, "rgba(" + band.mid + "," + (.12 * band.haze * ease) + ")");
     grad.addColorStop(.42, "rgba(" + band.mid + "," + (.34 * band.haze * ease) + ")");
     grad.addColorStop(1, "rgba(" + band.deep + ",0)");
+    ctx.save();
+    ctx.filter = "blur(" + Math.max(6, Math.min(width, height) * .012) + "px)";
     ctx.fillStyle = grad;
     ctx.fill();
+    ctx.restore();
   }
 
   // A moving sheen tracking the cursor, like light reflecting off a wet
