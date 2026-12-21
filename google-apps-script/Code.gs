@@ -1,3 +1,5 @@
+var BRAND_LOGO_URL = "https://sinokai-frontend.onrender.com/sinokai-logo.png";
+
 function doPost(event) {
   try {
     var properties = PropertiesService.getScriptProperties();
@@ -49,6 +51,8 @@ function doPost(event) {
       return jsonOutput({ ok: false, error: "daily_quota_exceeded" });
     }
 
+    var brandLogo = fetchBrandLogo();
+
     MailApp.sendEmail({
       to: inbox,
       subject: "New Sinokai website inquiry",
@@ -58,18 +62,42 @@ function doPost(event) {
       name: "Sinokai Website"
     });
 
-    MailApp.sendEmail({
+    var receipt = {
       to: payload.email,
       subject: "Thanks for getting in touch with Sinokai",
       body: buildConfirmationText(payload),
-      htmlBody: buildConfirmationHtml(payload),
+      htmlBody: buildConfirmationHtml(payload, Boolean(brandLogo)),
       replyTo: inbox,
       name: "Sinokai team"
-    });
+    };
+    if (brandLogo) {
+      receipt.inlineImages = { sinokaiLogo: brandLogo };
+    }
+    MailApp.sendEmail(receipt);
     return jsonOutput({ ok: true, receiptSent: true });
   } catch (error) {
     console.error("Contact inquiry email failed: " + error.name);
     return jsonOutput({ ok: false, error: "email_delivery_failed" });
+  }
+}
+
+function fetchBrandLogo() {
+  try {
+    var response = UrlFetchApp.fetch(BRAND_LOGO_URL, { muteHttpExceptions: true });
+    if (response.getResponseCode() !== 200) {
+      console.error("Sinokai logo request failed with HTTP " + response.getResponseCode());
+      return null;
+    }
+
+    var logo = response.getBlob();
+    if (logo.getContentType() !== "image/png") {
+      console.error("Sinokai logo request returned an unexpected content type.");
+      return null;
+    }
+    return logo.setName("sinokai-logo.png");
+  } catch (error) {
+    console.error("Sinokai logo request failed: " + error.name);
+    return null;
   }
 }
 
@@ -93,15 +121,18 @@ function buildConfirmationText(payload) {
   ].join("\n");
 }
 
-function buildConfirmationHtml(payload) {
+function buildConfirmationHtml(payload, includeInlineLogo) {
   var firstName = escapeHtml(payload.firstName);
   var company = escapeHtml(payload.company);
   var website = escapeHtml(payload.website);
   var problem = escapeHtml(payload.problem).replace(/\r?\n/g, "<br>");
+  var logoMarkup = includeInlineLogo
+    ? '<img src="cid:sinokaiLogo" alt="Sinokai - Engineered Intelligence" width="250" style="display:inline-block;width:250px;max-width:100%;height:auto;border:0;">'
+    : '<span style="font-size:17px;font-weight:700;letter-spacing:1px;color:#172a3a;">SINOKAI</span>';
   return [
     '<!doctype html><html><body style="margin:0;padding:32px 16px;color:#202833;background:#ffffff;font-family:Arial,sans-serif;">',
     '<div style="max-width:600px;margin:0 auto;font-size:15px;line-height:1.7;">',
-    '<p style="margin:0 0 28px;"><img src="https://sinokai-frontend.onrender.com/sinokai-logo.png" alt="Sinokai - Engineered Intelligence" width="220" style="display:block;width:220px;max-width:100%;height:auto;border:0;"></p>',
+    '<div style="margin:0 0 28px;text-align:center;">' + logoMarkup + '</div>',
     '<h1 style="margin:0 0 20px;font-size:25px;line-height:1.3;color:#172a3a;">Thanks for getting in touch, ' + firstName + '.</h1>',
     '<p style="margin:0 0 18px;">Your inquiry has reached us. We\'ll review the details and follow up at this email address.</p>',
     '<p style="margin:24px 0 8px;font-weight:700;">For reference, here\'s what you sent:</p>',

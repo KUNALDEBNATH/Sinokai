@@ -104,8 +104,8 @@ To enable delivery in production:
 
 1. Create a Google Apps Script project and copy
    [`google-apps-script/Code.gs`](./google-apps-script/Code.gs) into it.
-   The receipt uses the public `frontend/sinokai-logo.png` asset from the
-   deployed static site.
+   The receipt fetches the public `frontend/sinokai-logo.png` asset from the
+   deployed static site and embeds it inline.
 2. In **Project Settings → Script Properties**, add
    `CONTACT_INBOX_EMAIL` with the inbox that should receive leads and
    `CONTACT_WEBHOOK_TOKEN` with a randomly generated secret. Generate a
@@ -114,8 +114,8 @@ To enable delivery in production:
    same value for both the script property and Render, and never put it
    in this repository or chat.
 3. Deploy the script as a **Web app**, choose **Execute as me**, and allow
-   **Anyone** to access it. Authorize the requested Mail service scope and
-   copy the deployed `/exec` URL.
+   **Anyone** to access it. Authorize the requested Mail and external request
+   scopes, then copy the deployed `/exec` URL.
 4. In the `sinokai-backend` Render environment, set
    `GOOGLE_APPS_SCRIPT_URL` to that `/exec` URL and
    `GOOGLE_APPS_SCRIPT_TOKEN` to the same secret used in Script Properties.
