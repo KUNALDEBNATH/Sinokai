@@ -64,3 +64,10 @@ USE_TZ = True
 # from retrieved company text directly instead of generating through the
 # LLM (see guide/guide_service.py's `model=None` fallback).
 GUIDE_MODEL_DIR = BASE_DIR / "guide" / "production"
+
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
+CONTACT_FROM_EMAIL = os.environ.get("CONTACT_FROM_EMAIL", "")
+CONTACT_INBOX_EMAIL = os.environ.get(
+    "CONTACT_INBOX_EMAIL",
+    "kunaldebnathofficial843@gmail.com",
+)

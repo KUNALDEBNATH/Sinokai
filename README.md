@@ -90,6 +90,29 @@ Set the `sinokai-guide-api` meta tag in `frontend/index.html` (or
 `http://localhost:8001` for local dev, the Render backend URL once both
 services are up.
 
+## Contact inquiry email delivery
+
+The public contact form posts JSON to the Django backend at
+`/api/contact-inquiries/`. The backend validates the fields, applies a
+per-email submission limit, and sends a structured inquiry notification
+to `kunaldebnathofficial843@gmail.com`. The prospect's address is used as
+the reply-to address; it is never used as the sender.
+
+To enable delivery in production:
+
+1. Create a Resend API key and verify a domain you own in Resend.
+2. Set `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` in the
+   `sinokai-backend` Render service environment. `CONTACT_FROM_EMAIL`
+   must be an address at the verified domain, such as
+   `website@your-verified-domain.com`.
+3. Redeploy the backend. The API key belongs only in the backend's
+   secret environment, never in the frontend or this repository.
+
+The notification email is the submitted inquiry record; this backend
+does not currently persist leads to a separate CRM or database. Without
+the provider key and verified sender address, the endpoint reports that
+delivery is unavailable rather than showing a false success.
+
 ## 2. Add the trained LLM later
 
 ```bash

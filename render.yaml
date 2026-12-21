@@ -10,6 +10,10 @@ services:
         generateValue: true
       - key: FRONTEND_ORIGIN
         value: https://sinokai-frontend.onrender.com   # update after the static site deploys
+      - key: RESEND_API_KEY
+        sync: false
+      - key: CONTACT_FROM_EMAIL
+        sync: false
 
   - type: web
     name: sinokai-frontend
