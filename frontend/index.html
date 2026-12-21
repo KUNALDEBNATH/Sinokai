@@ -1188,7 +1188,8 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
       var plotX = x + hOffset;
       var dx = px - plotX;
       var bulge = Math.exp(-(dx * dx) / (2 * influence * influence)) * (py - baseY) * .5;
-      bulge = Math.max(-amp * .5, Math.min(amp * .5, bulge));
+      var maxBulge = height * .18;
+      bulge = Math.max(-maxBulge, Math.min(maxBulge, bulge));
       pts.push({ x: plotX, y: baseY + wave + bulge });
     }
     return pts;
