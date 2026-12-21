@@ -1,6 +1,7 @@
 import hashlib
 import json
 import logging
+import smtplib
 
 from django.conf import settings
 from django.core.cache import cache
@@ -8,9 +9,12 @@ from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from resend.exceptions import ResendError
 
-from .contact_email import ContactEmailNotConfigured, send_contact_notification
+from .contact_email import (
+    ContactEmailDeliveryError,
+    ContactEmailNotConfigured,
+    send_contact_notification,
+)
 from .contact_forms import ContactInquiryForm
 
 
@@ -98,7 +102,7 @@ class ContactInquiryView(View):
             }
             return JsonResponse({"error": "Check the highlighted fields.", "fields": errors}, status=400)
 
-        if not settings.RESEND_API_KEY or not settings.CONTACT_FROM_EMAIL:
+        if not settings.GMAIL_SMTP_USER or not settings.GMAIL_APP_PASSWORD:
             return JsonResponse(
                 {"error": "The contact form is temporarily unavailable. Please try again later."},
                 status=503,
@@ -121,9 +125,12 @@ class ContactInquiryView(View):
                 {"error": "The contact form is temporarily unavailable. Please try again later."},
                 status=503,
             )
-        except ResendError as error:
+        except (smtplib.SMTPException, OSError, ContactEmailDeliveryError) as error:
             _release_rate_limit(rate_key)
-            logger.error("Resend rejected a contact inquiry (error type: %s).", error.error_type)
+            logger.error(
+                "Gmail SMTP failed to send a contact inquiry (error type: %s).",
+                type(error).__name__,
+            )
             return JsonResponse(
                 {"error": "We couldn't send your inquiry. Please try again in a moment."},
                 status=502,

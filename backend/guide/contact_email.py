@@ -1,15 +1,19 @@
 from html import escape
 
-import resend
 from django.conf import settings
+from django.core.mail import EmailMultiAlternatives
 
 
 class ContactEmailNotConfigured(Exception):
     pass
 
 
+class ContactEmailDeliveryError(Exception):
+    pass
+
+
 def send_contact_notification(inquiry):
-    if not settings.RESEND_API_KEY or not settings.CONTACT_FROM_EMAIL:
+    if not settings.GMAIL_SMTP_USER or not settings.GMAIL_APP_PASSWORD:
         raise ContactEmailNotConfigured
 
     name = "{} {}".format(inquiry["firstName"], inquiry["lastName"])
@@ -47,13 +51,15 @@ def send_contact_notification(inquiry):
         + "</p></div>"
     )
 
-    resend.api_key = settings.RESEND_API_KEY
-    return resend.Emails.send({
-        "from": "Sinokai Website <{}>".format(settings.CONTACT_FROM_EMAIL),
-        "to": [settings.CONTACT_INBOX_EMAIL],
-        "reply_to": inquiry["email"],
-        "subject": "New Sinokai website inquiry",
-        "text": text_body,
-        "html": html_body,
-        "tags": [{"name": "category", "value": "website_inquiry"}],
-    })
+    message = EmailMultiAlternatives(
+        "New Sinokai website inquiry",
+        text_body,
+        from_email=settings.GMAIL_SMTP_USER,
+        to=[settings.CONTACT_INBOX_EMAIL],
+        reply_to=[inquiry["email"]],
+    )
+    message.attach_alternative(html_body, "text/html")
+    sent_count = message.send(fail_silently=False)
+    if sent_count != 1:
+        raise ContactEmailDeliveryError("Gmail SMTP did not accept the inquiry email.")
+    return sent_count

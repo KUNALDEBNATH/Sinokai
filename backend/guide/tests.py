@@ -1,17 +1,21 @@
 import json
+import smtplib
 from unittest.mock import patch
 
 from django.core.cache import cache
 from django.test import Client, SimpleTestCase, override_settings
-from resend.exceptions import ResendError
 
-from .contact_email import ContactEmailNotConfigured, send_contact_notification
+from .contact_email import (
+    ContactEmailDeliveryError,
+    ContactEmailNotConfigured,
+    send_contact_notification,
+)
 
 
 @override_settings(
     CORS_ALLOWED_ORIGINS=["http://localhost:8765"],
-    RESEND_API_KEY="test-api-key",
-    CONTACT_FROM_EMAIL="website@example.com",
+    GMAIL_SMTP_USER="website@gmail.com",
+    GMAIL_APP_PASSWORD="test-app-password",
     CONTACT_INBOX_EMAIL="kunaldebnathofficial843@gmail.com",
 )
 class ContactInquiryTests(SimpleTestCase):
@@ -83,8 +87,9 @@ class ContactInquiryTests(SimpleTestCase):
         self.assertEqual([response.status_code for response in responses], [201] * 5 + [429])
         self.assertEqual(send_notification.call_count, 5)
 
-    @patch("guide.contact_email.resend.Emails.send")
-    def test_notification_uses_sender_reply_to_and_escapes_html(self, send_email):
+    @patch("guide.contact_email.EmailMultiAlternatives")
+    def test_notification_uses_gmail_sender_reply_to_and_escapes_html(self, email_message):
+        email_message.return_value.send.return_value = 1
         inquiry = {
             "firstName": "Ari",
             "lastName": "Taylor",
@@ -97,19 +102,29 @@ class ContactInquiryTests(SimpleTestCase):
 
         send_contact_notification(inquiry)
 
-        params = send_email.call_args.args[0]
-        self.assertEqual(params["to"], ["kunaldebnathofficial843@gmail.com"])
-        self.assertEqual(params["reply_to"], "ari@example.com")
-        self.assertIn("Build <script>alert(1)</script>", params["text"])
-        self.assertIn("&lt;script&gt;", params["html"])
-        self.assertEqual(params["from"], "Sinokai Website <website@example.com>")
+        subject, text_body = email_message.call_args.args
+        self.assertEqual(subject, "New Sinokai website inquiry")
+        self.assertIn("Build <script>alert(1)</script>", text_body)
+        self.assertEqual(email_message.call_args.kwargs["from_email"], "website@gmail.com")
+        self.assertEqual(email_message.call_args.kwargs["to"], ["kunaldebnathofficial843@gmail.com"])
+        self.assertEqual(email_message.call_args.kwargs["reply_to"], ["ari@example.com"])
+        html_body = email_message.return_value.attach_alternative.call_args.args[0]
+        self.assertIn("&lt;script&gt;", html_body)
+        email_message.return_value.send.assert_called_once_with(fail_silently=False)
 
-    @override_settings(RESEND_API_KEY="", CONTACT_FROM_EMAIL="")
+    @patch("guide.contact_email.EmailMultiAlternatives")
+    def test_notification_fails_if_smtp_reports_no_messages_sent(self, email_message):
+        email_message.return_value.send.return_value = 0
+
+        with self.assertRaises(ContactEmailDeliveryError):
+            send_contact_notification(self.payload)
+
+    @override_settings(GMAIL_SMTP_USER="", GMAIL_APP_PASSWORD="")
     def test_email_is_not_attempted_without_provider_configuration(self):
         with self.assertRaises(ContactEmailNotConfigured):
             send_contact_notification(self.payload)
 
-    @override_settings(RESEND_API_KEY="", CONTACT_FROM_EMAIL="")
+    @override_settings(GMAIL_SMTP_USER="", GMAIL_APP_PASSWORD="")
     @patch("guide.contact_views.send_contact_notification")
     def test_endpoint_reports_missing_email_configuration(self, send_notification):
         response = self.post_inquiry()
@@ -119,12 +134,9 @@ class ContactInquiryTests(SimpleTestCase):
         send_notification.assert_not_called()
 
     @patch("guide.contact_views.send_contact_notification")
-    def test_provider_failure_is_reported_without_success(self, send_notification):
-        send_notification.side_effect = ResendError(
-            code=500,
-            error_type="InternalServerError",
-            message="Provider unavailable",
-            suggested_action="Retry later",
+    def test_smtp_failure_is_reported_without_success(self, send_notification):
+        send_notification.side_effect = smtplib.SMTPAuthenticationError(
+            535, b"Authentication failed"
         )
 
         response = self.post_inquiry()

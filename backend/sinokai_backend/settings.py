@@ -65,9 +65,13 @@ USE_TZ = True
 # LLM (see guide/guide_service.py's `model=None` fallback).
 GUIDE_MODEL_DIR = BASE_DIR / "guide" / "production"
 
-RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
-CONTACT_FROM_EMAIL = os.environ.get("CONTACT_FROM_EMAIL", "")
 CONTACT_INBOX_EMAIL = os.environ.get(
     "CONTACT_INBOX_EMAIL",
     "kunaldebnathofficial843@gmail.com",
 )
+GMAIL_SMTP_USER = os.environ.get("GMAIL_SMTP_USER", CONTACT_INBOX_EMAIL)
+GMAIL_APP_PASSWORD = "".join(os.environ.get("GMAIL_APP_PASSWORD", "").split())
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 15

@@ -95,23 +95,29 @@ services are up.
 The public contact form posts JSON to the Django backend at
 `/api/contact-inquiries/`. The backend validates the fields, applies a
 per-email submission limit, and sends a structured inquiry notification
-to `kunaldebnathofficial843@gmail.com`. The prospect's address is used as
-the reply-to address; it is never used as the sender.
+to the configured Gmail inbox. The prospect's address is used as the
+reply-to address; it is never used as the sender.
 
 To enable delivery in production:
 
-1. Create a Resend API key and verify a domain you own in Resend.
-2. Set `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` in the
-   `sinokai-backend` Render service environment. `CONTACT_FROM_EMAIL`
-   must be an address at the verified domain, such as
-   `website@your-verified-domain.com`.
-3. Redeploy the backend. The API key belongs only in the backend's
-   secret environment, never in the frontend or this repository.
+1. Enable 2-Step Verification on the Gmail account used to send inquiry
+   notifications, then [create a Google App Password](https://support.google.com/accounts/answer/185833).
+2. Set `GMAIL_APP_PASSWORD` in the `sinokai-backend` Render environment.
+   The backend uses `GMAIL_SMTP_USER` if set, otherwise it uses
+   `CONTACT_INBOX_EMAIL` (which defaults to
+   `kunaldebnathofficial843@gmail.com`) as the Gmail sender and inbox.
+3. Save the environment change and redeploy the backend. Store the App
+   Password only as a Render secret; never put it in the frontend or this
+   repository. Remove the old Resend key from Render if it is still set.
+
+This Gmail SMTP setup is intended for low-volume contact inquiries, not
+bulk email. Google's App Passwords require 2-Step Verification and may
+not be available on some managed or Advanced Protection accounts.
 
 The notification email is the submitted inquiry record; this backend
 does not currently persist leads to a separate CRM or database. Without
-the provider key and verified sender address, the endpoint reports that
-delivery is unavailable rather than showing a false success.
+the Gmail App Password, the endpoint reports that delivery is unavailable
+rather than showing a false success.
 
 ## 2. Add the trained LLM later
 
