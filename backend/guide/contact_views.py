@@ -12,6 +12,7 @@ from django.views.decorators.csrf import csrf_exempt
 from .contact_email import (
     ContactEmailDeliveryError,
     ContactEmailNotConfigured,
+    ContactReceiptNotSentError,
     send_contact_notification,
 )
 from .contact_forms import ContactInquiryForm
@@ -123,6 +124,13 @@ class ContactInquiryView(View):
             return JsonResponse(
                 {"error": "The contact form is temporarily unavailable. Please try again later."},
                 status=503,
+            )
+        except ContactReceiptNotSentError:
+            _release_rate_limit(rate_key)
+            logger.error("Google Apps Script did not confirm sending the submitter receipt.")
+            return JsonResponse(
+                {"error": "The email setup needs updating. Please try again later."},
+                status=502,
             )
         except ContactEmailDeliveryError as error:
             _release_rate_limit(rate_key)

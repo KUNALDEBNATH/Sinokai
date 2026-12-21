@@ -7,6 +7,7 @@ from django.test import Client, SimpleTestCase, override_settings
 from .contact_email import (
     ContactEmailDeliveryError,
     ContactEmailNotConfigured,
+    ContactReceiptNotSentError,
     send_contact_notification,
 )
 
@@ -94,7 +95,7 @@ class ContactInquiryTests(SimpleTestCase):
     @patch("guide.contact_email.urlopen")
     def test_notification_posts_structured_email_to_script_endpoint(self, open_url):
         response = MagicMock()
-        response.read.return_value = b'{"ok": true}'
+        response.read.return_value = b'{"ok": true, "receiptSent": true}'
         open_url.return_value.__enter__.return_value = response
         inquiry = {
             "firstName": "Ari",
@@ -128,6 +129,15 @@ class ContactInquiryTests(SimpleTestCase):
         with self.assertRaises(ContactEmailDeliveryError):
             send_contact_notification(self.payload)
 
+    @patch("guide.contact_email.urlopen")
+    def test_notification_rejects_outdated_script_without_receipt_confirmation(self, open_url):
+        response = MagicMock()
+        response.read.return_value = b'{"ok": true}'
+        open_url.return_value.__enter__.return_value = response
+
+        with self.assertRaises(ContactReceiptNotSentError):
+            send_contact_notification(self.payload)
+
     @override_settings(GOOGLE_APPS_SCRIPT_URL="", GOOGLE_APPS_SCRIPT_TOKEN="")
     def test_email_is_not_attempted_without_provider_configuration(self):
         with self.assertRaises(ContactEmailNotConfigured):
@@ -150,3 +160,12 @@ class ContactInquiryTests(SimpleTestCase):
 
         self.assertEqual(response.status_code, 502)
         self.assertIn("couldn't send", response.json()["error"])
+
+    @patch("guide.contact_views.send_contact_notification")
+    def test_outdated_script_gets_an_actionable_receipt_error(self, send_notification):
+        send_notification.side_effect = ContactReceiptNotSentError("no receipt confirmation")
+
+        response = self.post_inquiry()
+
+        self.assertEqual(response.status_code, 502)
+        self.assertIn("setup needs updating", response.json()["error"])

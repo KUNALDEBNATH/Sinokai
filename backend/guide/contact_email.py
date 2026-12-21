@@ -15,6 +15,10 @@ class ContactEmailDeliveryError(Exception):
     pass
 
 
+class ContactReceiptNotSentError(ContactEmailDeliveryError):
+    pass
+
+
 def send_contact_notification(inquiry):
     webhook_url = settings.GOOGLE_APPS_SCRIPT_URL
     webhook_token = settings.GOOGLE_APPS_SCRIPT_TOKEN
@@ -93,4 +97,8 @@ def send_contact_notification(inquiry):
 
     if not isinstance(result, dict) or result.get("ok") is not True:
         raise ContactEmailDeliveryError("Google Apps Script did not accept the inquiry.")
+    if result.get("receiptSent") is not True:
+        raise ContactReceiptNotSentError(
+            "Google Apps Script did not confirm the submitter receipt."
+        )
     return True
