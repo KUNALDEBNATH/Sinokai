@@ -41,8 +41,6 @@ a{color:inherit; text-decoration:none;}
 .serif{font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif;}
 .wrap{max-width:1320px; margin:0 auto; padding:0 40px;}
 header{position:sticky; top:0; z-index:40; isolation:isolate; overflow:hidden; background:var(--bg); border-bottom:1px solid var(--line); padding-top:env(safe-area-inset-top,0px);}
-header:before{content:"";position:absolute;inset:-35% -12%;z-index:0;pointer-events:none;opacity:.72;filter:blur(3px);background:radial-gradient(ellipse at 42% 50%,rgba(79,116,148,.3),transparent 26%),repeating-linear-gradient(90deg,transparent 0 10px,rgba(88,112,133,.19) 10px 13px,transparent 13px 25px),linear-gradient(100deg,rgba(88,167,194,.12),rgba(119,111,182,.18) 34%,rgba(206,153,92,.16) 53%,rgba(79,149,163,.14) 70%,rgba(255,255,255,0));animation:nav-spectrum 13s ease-in-out infinite alternate;}
-header:after{content:"";position:absolute;top:-20%;bottom:-20%;left:-38%;z-index:0;width:30%;pointer-events:none;filter:blur(8px);background:linear-gradient(100deg,transparent,rgba(255,255,255,.7) 35%,rgba(103,154,184,.3) 58%,rgba(132,116,176,.28) 72%,transparent);transform:skewX(-18deg);animation:nav-sweep 9s ease-in-out infinite;}
 nav{position:relative;display:flex; align-items:center; justify-content:space-between; gap:28px; padding:4px 40px; max-width:1440px; margin:0 auto;}
 .brand{width:220px; height:65px; display:flex; align-items:center; flex:0 0 auto;}
 .brand img{width:220px; height:65px; display:block; object-fit:contain; object-position:center;}
@@ -86,8 +84,8 @@ h3{font-size:16px; font-weight:650; font-family:-apple-system,sans-serif;}
 .hero-copy h1{max-width:680px; color:var(--text); font-family:"Bitcount Grid Double",sans-serif!important; font-size:clamp(42px,3.9vw,64px); line-height:1.04; letter-spacing:-0.045em;}
 .hero-copy .lead{font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif; color:var(--text-soft); font-size:clamp(17px,1.6vw,21px); line-height:1.5;}
 .hero-copy .lead,.hero-copy .lead *{font-family:"DM Sans",sans-serif!important;}
-html:not([data-theme="dark"]) .hero-copy .lead{color:#36434f;font-family:"DM Sans",sans-serif!important;font-size:clamp(15px,1.25vw,17px);font-weight:700;letter-spacing:0;}
-html:not([data-theme="dark"]) .hero-copy .lead strong{color:var(--navy);font-weight:800;}
+html:not([data-theme="dark"]) .hero-copy .lead{color:#050505;font-family:"DM Sans",sans-serif!important;font-size:clamp(15px,1.25vw,17px);font-weight:700;letter-spacing:0;text-shadow:0 -.5px 0 rgba(255,255,255,.85),0 .75px 0 rgba(0,0,0,.65),0 0 3px rgba(0,0,0,.3);}
+html:not([data-theme="dark"]) .hero-copy .lead strong{color:#000;font-weight:800;text-shadow:0 -.55px 0 rgba(255,255,255,.85),0 .8px 0 rgba(0,0,0,.8),0 0 3px rgba(0,0,0,.38);}
 .hero-copy .lead.is-typing::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-.12em;background:currentColor;animation:hero-typewriter-caret .8s step-end infinite;}
 @keyframes hero-typewriter-caret{50%{opacity:0}}
 .hero-actions{display:flex; gap:12px; margin-top:28px; flex-wrap:wrap;}
@@ -641,6 +639,15 @@ html[data-theme="dark"] .auth-status[data-kind="error"]{background:#2b1d1d;color
 html[data-theme="dark"] .auth-status[data-kind="success"]{background:#17291f;color:#a6dfb4;}
 html[data-theme="dark"] .auth-strength-track{background:#303a45;}
 html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{background:#25283c;}
+/* Sharpness and depth */
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;}
+.navlinks{color:var(--text);}
+.hero-visual{border:1px solid var(--line);border-radius:22px;background:var(--bg);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 4px rgba(34,26,70,.06),0 14px 28px rgba(34,26,70,.10),0 40px 70px -20px rgba(70,48,150,.28);}
+.hero-visual svg{shape-rendering:geometricPrecision;text-rendering:geometricPrecision;}
+.hero-visual .dstep .dlabel{font-size:11px;font-weight:700;}
+.hero-section .btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 rgba(20,16,40,.22),0 10px 20px rgba(34,26,70,.14);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s;}
+.hero-section .btn:hover{transform:translateY(-2px);}
+.hero-section .btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,16,40,.22);}
 </style>
 <link rel="stylesheet" href="sinokai-guide-widget.css?v=3">
 <!-- Backend is a separate Render service; point this at its deployed URL. -->
@@ -1147,115 +1154,65 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
   var framePending = false;
   var isVisible = true;
 
-  var FOAM = "255,255,255";
-
-  // Swell bands, back to front: blue, violet, then teal.
+  // Back to front. No canvas blur: edges stay sharp and frames stay cheap.
   var BANDS = [
-    {
-      y: .17, amp: .026, depth: .15, speed: .00010, freq: .0023, thick: 2.2, haze: .62, parallax: .010,
-      light: "168,196,255", mid: "63,110,230", deep: "16,30,95", glow: "70,120,235"
-    },
-    {
-      y: .45, amp: .042, depth: .20, speed: -.00008, freq: .0017, thick: 3.4, haze: .86, parallax: .024,
-      light: "214,184,255", mid: "146,92,246", deep: "48,20,96", glow: "160,100,250"
-    },
-    {
-      y: .76, amp: .056, depth: .26, speed: .00006, freq: .0012, thick: 4.8, haze: 1, parallax: .040,
-      light: "168,255,235", mid: "20,190,170", deep: "4,56,52", glow: "30,220,195"
-    }
+    { y: .30, amp: .040, speed: .00016, freq: .0021, parallax: .012, top: "183,205,250", low: "214,226,252", a: .62 },
+    { y: .54, amp: .055, speed: -.00013, freq: .0017, parallax: .026, top: "204,188,255", low: "238,231,255", a: .62 },
+    { y: .83, amp: .065, speed: .00011, freq: .0013, parallax: .042, top: "198,168,255", low: "236,224,255", a: .72 }
   ];
+  var last = performance.now();
 
   function bandPoints(band, now, px, py, parX, parY) {
-    var baseY = height * band.y + parY * band.parallax;
+    var baseY = Math.min(height, window.innerHeight) * band.y + parY * band.parallax;
     var amp = Math.min(width, height) * band.amp;
     var phase = now * band.speed;
     var influence = width * .17;
     var pts = [];
-    var step = Math.max(6, width / 180);
-    // Sampling bounds are fixed and generous, regardless of cursor
-    // position — the parallax offset below only ever nudges the path by
-    // a few percent of the width, so this margin always covers it. (The
-    // previous version tied the start of the sampling range itself to
-    // the cursor offset, which could shift the start point past the
-    // canvas edge entirely at the far left, leaving a visible gap — or
-    // an empty point array, which crashed the draw call.)
-    var margin = Math.max(width * .10, 60);
-    var hOffset = parX * band.parallax;
-    for (var x = -margin; x <= width + margin; x += step) {
-      var wave = Math.sin(x * band.freq + phase) * amp
-        + Math.sin(x * band.freq * 2.3 + phase * 1.6 + 1.1) * amp * .3
-        + Math.sin(x * band.freq * .5 - phase * .7) * amp * .18;
-      var plotX = x + hOffset;
-      var dx = px - plotX;
-      var bulge = Math.exp(-(dx * dx) / (2 * influence * influence)) * (py - baseY) * .5;
-      var maxBulge = height * .18;
-      bulge = Math.max(-maxBulge, Math.min(maxBulge, bulge));
-      pts.push({ x: plotX, y: baseY + wave + bulge });
+    for (var x = -8; x <= width + 16; x += 8) {
+      var u = x - parX * band.parallax;
+      var wave = Math.sin(u * band.freq + phase) * amp
+        + Math.sin(u * band.freq * 2.1 + phase * 1.5 + 1.1) * amp * .28;
+      var dx = px - x;
+      var bulge = Math.exp(-(dx * dx) / (2 * influence * influence)) * (py - baseY) * .35;
+      bulge = Math.max(-height * .12, Math.min(height * .12, bulge));
+      pts.push({ x: x, y: baseY + wave + bulge });
     }
     return pts;
   }
 
-  function drawBody(band, pts, ease) {
-    var depth = height * band.depth;
+  function fillWave(pts, dy, style) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y + dy);
+    for (var i = 1; i < pts.length - 1; i++) {
+      var p = pts[i], n = pts[i + 1];
+      ctx.quadraticCurveTo(p.x, p.y + dy, (p.x + n.x) / 2, (p.y + n.y) / 2 + dy);
+    }
+    ctx.lineTo(width + 16, height + 40);
+    ctx.lineTo(-8, height + 40);
+    ctx.closePath();
+    ctx.fillStyle = style;
+    ctx.fill();
+  }
+
+  function drawBand(band, pts, alpha, dark) {
+    var top = Math.min.apply(null, pts.map(function (p) { return p.y; }));
+    var k = alpha * (dark ? .42 : 1);
+    // Stacked translucent copies above the crest read as a cast shadow (depth).
+    for (var s = 4; s >= 1; s--) fillWave(pts, -s * 4, "rgba(116,100,180," + (.022 * k) + ")");
+    var g = ctx.createLinearGradient(0, top, 0, top + height * .42);
+    g.addColorStop(0, "rgba(" + band.top + "," + (band.a * k) + ")");
+    g.addColorStop(1, "rgba(" + band.low + "," + (band.a * .3 * k) + ")");
+    fillWave(pts, 0, g);
+    // A thin highlight along the crest gives each sheet a sharp, lit edge.
     ctx.beginPath();
     ctx.moveTo(pts[0].x, pts[0].y);
-    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y + depth);
-    ctx.lineTo(pts[0].x, pts[0].y + depth);
-    ctx.closePath();
-    var grad = ctx.createLinearGradient(0, pts[0].y, 0, pts[0].y + depth);
-    grad.addColorStop(0, "rgba(" + band.mid + "," + (.40 * band.haze * ease) + ")");
-    grad.addColorStop(1, "rgba(" + band.deep + ",0)");
-    ctx.save();
-    ctx.filter = "blur(" + Math.max(3, Math.min(width, height) * .006) + "px)";
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawTube(band, pts, ease) {
-    var topOffset = band.thick * .85;
-    var bottomOffset = band.thick * 2.6;
-    var i;
-    ctx.beginPath();
-    for (i = 0; i < pts.length; i++) {
-      var p = pts[i];
-      if (i === 0) ctx.moveTo(p.x, p.y - topOffset); else ctx.lineTo(p.x, p.y - topOffset);
+    for (var i = 1; i < pts.length - 1; i++) {
+      var p = pts[i], n = pts[i + 1];
+      ctx.quadraticCurveTo(p.x, p.y, (p.x + n.x) / 2, (p.y + n.y) / 2);
     }
-    for (i = pts.length - 1; i >= 0; i--) {
-      var q = pts[i];
-      ctx.lineTo(q.x, q.y + bottomOffset);
-    }
-    ctx.closePath();
-    var midY = pts[Math.floor(pts.length / 2)].y;
-    var grad = ctx.createLinearGradient(0, midY - topOffset, 0, midY + bottomOffset);
-    grad.addColorStop(0, "rgba(" + band.light + ",0)");
-    grad.addColorStop(.22, "rgba(" + band.light + "," + (.72 * band.haze * ease) + ")");
-    grad.addColorStop(.58, "rgba(" + band.mid + "," + (.88 * band.haze * ease) + ")");
-    grad.addColorStop(1, "rgba(" + band.deep + ",0)");
-
-    ctx.save();
-    ctx.filter = "blur(" + Math.max(1.5, Math.min(width, height) * .003) + "px)";
-    ctx.shadowColor = "rgba(" + band.glow + "," + (.38 * band.haze * ease) + ")";
-    ctx.shadowBlur = Math.min(width, height) * .016;
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.restore();
-  }
-
-  // A moving sheen tracking the cursor, like light reflecting off a wet
-  // surface — the strongest single cue that this is glossy and 3D.
-  function drawGlint(px, py, ease) {
-    var r = Math.min(width, height) * .65;
-    var grad = ctx.createRadialGradient(px, py, 0, px, py, r);
-    grad.addColorStop(0, "rgba(" + FOAM + "," + (.20 * ease) + ")");
-    grad.addColorStop(.35, "rgba(" + FOAM + "," + (.06 * ease) + ")");
-    grad.addColorStop(1, "rgba(" + FOAM + ",0)");
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, width, height);
-    ctx.restore();
+    ctx.strokeStyle = "rgba(255,255,255," + ((dark ? .28 : .95) * alpha) + ")";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
   }
 
   function resize() {
@@ -1288,44 +1245,20 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
   }
 
   function draw() {
-    if (reducedMotion) {
-      smooth.x = pointer.x;
-      smooth.y = pointer.y;
-    } else {
-      smooth.x += (pointer.x - smooth.x) * (active ? .22 : .03);
-      smooth.y += (pointer.y - smooth.y) * (active ? .22 : .03);
-    }
-
     var now = performance.now();
+    // Time-based easing moves at the same speed on 60Hz and 144Hz screens.
+    var k = reducedMotion ? 1 : 1 - Math.exp(-Math.min(64, now - last) / (active ? 110 : 500));
+    last = now;
+    smooth.x += (pointer.x - smooth.x) * k;
+    smooth.y += (pointer.y - smooth.y) * k;
     ctx.clearRect(0, 0, width, height);
-    // Resizing the canvas (setting .width/.height in resize()) silently
-    // resets all context state, including lineJoin/lineCap — so this is
-    // reapplied every frame rather than once at setup.
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-    ctx.globalCompositeOperation = "source-over";
-
-    var elapsed = now - openingStart;
-    var darkTheme = document.documentElement.getAttribute("data-theme") === "dark";
-    var opening = reducedMotion || darkTheme ? 1 : Math.min(1, elapsed / 1500);
-    var ease = 1 - Math.pow(1 - opening, 3);
-    var px = smooth.x * width;
-    var py = smooth.y * height;
-    var parX = (smooth.x - .5) * width;
-    var parY = (smooth.y - .5) * height;
-
-    var b, pts;
-    for (b = 0; b < BANDS.length; b++) {
-      pts = bandPoints(BANDS[b], now, px, py, parX, parY);
-      if (!pts || pts.length < 2) continue;
-      drawBody(BANDS[b], pts, ease);
-      drawTube(BANDS[b], pts, ease);
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    var t = reducedMotion || dark ? 1 : Math.min(1, (now - openingStart) / 1500);
+    var ease = 1 - Math.pow(1 - t, 3);
+    var parX = (smooth.x - .5) * width, parY = (smooth.y - .5) * height;
+    for (var b = 0; b < BANDS.length; b++) {
+      drawBand(BANDS[b], bandPoints(BANDS[b], now, smooth.x * width, smooth.y * height, parX, parY), ease, dark);
     }
-
-    if (!darkTheme) {
-      drawGlint(px, py, ease);
-    }
-
     if (!reducedMotion) requestDraw();
   }
 
