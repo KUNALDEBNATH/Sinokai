@@ -101,7 +101,7 @@ function buildConfirmationHtml(payload) {
   return [
     '<!doctype html><html><body style="margin:0;padding:32px 16px;color:#202833;background:#ffffff;font-family:Arial,sans-serif;">',
     '<div style="max-width:600px;margin:0 auto;font-size:15px;line-height:1.7;">',
-    '<p style="margin:0 0 28px;font-size:16px;font-weight:700;letter-spacing:1px;color:#172a3a;">SINOKAI</p>',
+    '<p style="margin:0 0 28px;"><img src="https://sinokai-frontend.onrender.com/sinokai-logo.png" alt="Sinokai - Engineered Intelligence" width="220" style="display:block;width:220px;max-width:100%;height:auto;border:0;"></p>',
     '<h1 style="margin:0 0 20px;font-size:25px;line-height:1.3;color:#172a3a;">Thanks for getting in touch, ' + firstName + '.</h1>',
     '<p style="margin:0 0 18px;">Your inquiry has reached us. We\'ll review the details and follow up at this email address.</p>',
     '<p style="margin:24px 0 8px;font-weight:700;">For reference, here\'s what you sent:</p>',
