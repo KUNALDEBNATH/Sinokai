@@ -95,7 +95,8 @@ services are up.
 The public contact form posts JSON to the Django backend at
 `/api/contact-inquiries/`. The backend validates the fields, applies a
 per-email submission limit, sends a structured inquiry notification to
-the configured Gmail inbox, and sends the submitter a branded receipt.
+the configured Gmail inbox, and sends the submitter a concise confirmation
+with a copy of their inquiry.
 The prospect's address is used as the reply-to address on the business
 notification; it is never used as the sender.
 

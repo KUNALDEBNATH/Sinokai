@@ -60,11 +60,11 @@ function doPost(event) {
 
     MailApp.sendEmail({
       to: payload.email,
-      subject: "We received your inquiry | Sinokai",
+      subject: "Thanks for getting in touch with Sinokai",
       body: buildConfirmationText(payload),
       htmlBody: buildConfirmationHtml(payload),
       replyTo: inbox,
-      name: "Sinokai"
+      name: "Sinokai team"
     });
     return jsonOutput({ ok: true, receiptSent: true });
   } catch (error) {
@@ -75,18 +75,21 @@ function doPost(event) {
 
 function buildConfirmationText(payload) {
   return [
-    "Hello " + payload.firstName + ",",
+    "Hi " + payload.firstName + ",",
     "",
-    "Thank you for contacting Sinokai. We have received your inquiry and our team will review the details. We will follow up using this email address.",
+    "Thanks for getting in touch with Sinokai. Your inquiry has reached us. We'll review the details and follow up at this email address.",
     "",
-    "Your inquiry",
+    "For reference, here's what you sent:",
     "Company: " + payload.company,
     "Website: " + payload.website,
     "",
-    "Project description:",
+    "Project details:",
     payload.problem,
     "",
-    "This is an automated confirmation. You can reply to this email if you have anything to add."
+    "If you'd like to add anything, just reply to this email.",
+    "",
+    "Best,",
+    "Sinokai"
   ].join("\n");
 }
 
@@ -96,22 +99,19 @@ function buildConfirmationHtml(payload) {
   var website = escapeHtml(payload.website);
   var problem = escapeHtml(payload.problem).replace(/\r?\n/g, "<br>");
   return [
-    '<!doctype html><html><body style="margin:0;padding:0;background:#f3f5f7;color:#202833;font-family:Arial,sans-serif;">',
-    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f3f5f7;padding:28px 12px;"><tr><td align="center">',
-    '<table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #e3e7eb;border-radius:12px;overflow:hidden;">',
-    '<tr><td style="padding:24px 30px;background:#172a3a;color:#ffffff;"><div style="font-size:18px;font-weight:700;letter-spacing:2px;">SINOKAI</div><div style="margin-top:5px;font-size:10px;letter-spacing:2px;color:#cbd6df;">ENGINEERED INTELLIGENCE</div></td></tr>',
-    '<tr><td style="padding:32px 30px 28px;">',
-    '<div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#4f6c83;">Inquiry received</div>',
-    '<h1 style="margin:12px 0 14px;font-size:27px;line-height:1.25;font-weight:600;color:#172a3a;">Thank you, ' + firstName + '.</h1>',
-    '<p style="margin:0 0 22px;font-size:15px;line-height:1.7;color:#4c5863;">We have received your inquiry. Our team will review your project details and follow up using the email address you provided.</p>',
-    '<div style="padding:18px 20px;border:1px solid #e5e9ed;border-radius:9px;background:#f8fafb;">',
-    '<div style="margin-bottom:13px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#465664;">Your inquiry</div>',
-    '<p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#25313a;"><strong>Company</strong><br>' + company + '</p>',
-    '<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#25313a;"><strong>Website</strong><br>' + website + '</p>',
-    '<p style="margin:0;font-size:14px;line-height:1.7;color:#25313a;"><strong>Project description</strong><br>' + problem + '</p>',
+    '<!doctype html><html><body style="margin:0;padding:32px 16px;color:#202833;background:#ffffff;font-family:Arial,sans-serif;">',
+    '<div style="max-width:600px;margin:0 auto;font-size:15px;line-height:1.7;">',
+    '<p style="margin:0 0 28px;font-size:16px;font-weight:700;letter-spacing:1px;color:#172a3a;">SINOKAI</p>',
+    '<h1 style="margin:0 0 20px;font-size:25px;line-height:1.3;color:#172a3a;">Thanks for getting in touch, ' + firstName + '.</h1>',
+    '<p style="margin:0 0 18px;">Your inquiry has reached us. We\'ll review the details and follow up at this email address.</p>',
+    '<p style="margin:24px 0 8px;font-weight:700;">For reference, here\'s what you sent:</p>',
+    '<p style="margin:0 0 8px;"><strong>Company:</strong> ' + company + '</p>',
+    '<p style="margin:0 0 8px;"><strong>Website:</strong> ' + website + '</p>',
+    '<p style="margin:0 0 4px;font-weight:700;">Project details:</p>',
+    '<p style="margin:0 0 20px;white-space:normal;">' + problem + '</p>',
+    '<p style="margin:0 0 18px;">If you\'d like to add anything, just reply to this email.</p>',
+    '<p style="margin:0;">Best,<br>Sinokai</p>',
     '</div>',
-    '<p style="margin:22px 0 0;font-size:12px;line-height:1.6;color:#6b7680;">This is an automated confirmation of your submission. Reply to this email if you would like to add anything.</p>',
-    '</td></tr></table></td></tr></table>',
     '</body></html>'
   ].join("");
 }
