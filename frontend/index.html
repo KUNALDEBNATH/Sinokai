@@ -1171,7 +1171,7 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
     var phase = now * band.speed;
     var influence = width * .17;
     var pts = [];
-    var step = Math.max(8, width / 110);
+    var step = Math.max(6, width / 180);
     // Sampling bounds are fixed and generous, regardless of cursor
     // position — the parallax offset below only ever nudges the path by
     // a few percent of the width, so this margin always covers it. (The
@@ -1207,7 +1207,7 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
     grad.addColorStop(0, "rgba(" + band.mid + "," + (.40 * band.haze * ease) + ")");
     grad.addColorStop(1, "rgba(" + band.deep + ",0)");
     ctx.save();
-    ctx.filter = "blur(" + Math.max(4, Math.min(width, height) * .01) + "px)";
+    ctx.filter = "blur(" + Math.max(3, Math.min(width, height) * .006) + "px)";
     ctx.fillStyle = grad;
     ctx.fill();
     ctx.restore();
@@ -1235,7 +1235,7 @@ html[data-theme="dark"] .auth-profile .auth-avatar-option[aria-pressed="true"]{b
     grad.addColorStop(1, "rgba(" + band.deep + ",0)");
 
     ctx.save();
-    ctx.filter = "blur(" + Math.max(2, Math.min(width, height) * .006) + "px)";
+    ctx.filter = "blur(" + Math.max(1.5, Math.min(width, height) * .003) + "px)";
     ctx.shadowColor = "rgba(" + band.glow + "," + (.38 * band.haze * ease) + ")";
     ctx.shadowBlur = Math.min(width, height) * .016;
     ctx.fillStyle = grad;
