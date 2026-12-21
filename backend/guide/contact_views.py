@@ -137,7 +137,8 @@ class ContactInquiryView(View):
 
         return JsonResponse({
             "ok": True,
-            "message": "Thanks, {}. Your inquiry has been sent. We'll be in touch soon.".format(
-                inquiry["firstName"]
-            ),
+            "message": (
+                "Thanks, {}. Your inquiry is submitted and a confirmation email is on its way. "
+                "We'll be in touch soon."
+            ).format(inquiry["firstName"]),
         }, status=201)

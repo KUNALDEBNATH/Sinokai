@@ -50,7 +50,11 @@ class ContactInquiryTests(SimpleTestCase):
 
         self.assertEqual(response.status_code, 201)
         self.assertTrue(response.json()["ok"])
-        self.assertEqual(response.json()["message"], "Thanks, Ari. Your inquiry has been sent. We'll be in touch soon.")
+        self.assertEqual(
+            response.json()["message"],
+            "Thanks, Ari. Your inquiry is submitted and a confirmation email is on its way. "
+            "We'll be in touch soon.",
+        )
         inquiry = send_notification.call_args.args[0]
         self.assertEqual(inquiry["website"], "https://example.com")
         self.assertEqual(inquiry["problem"], self.payload["problem"])

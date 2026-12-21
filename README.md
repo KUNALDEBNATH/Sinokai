@@ -94,9 +94,10 @@ services are up.
 
 The public contact form posts JSON to the Django backend at
 `/api/contact-inquiries/`. The backend validates the fields, applies a
-per-email submission limit, and sends a structured inquiry notification
-to the configured Gmail inbox. The prospect's address is used as the
-reply-to address; it is never used as the sender.
+per-email submission limit, sends a structured inquiry notification to
+the configured Gmail inbox, and sends the submitter a branded receipt.
+The prospect's address is used as the reply-to address on the business
+notification; it is never used as the sender.
 
 To enable delivery in production:
 
@@ -120,8 +121,10 @@ To enable delivery in production:
 Render's free web services block outbound SMTP ports, so the backend calls
 Apps Script over HTTPS instead. Apps Script sends from the Google account
 that owns the deployment, without requiring a custom domain or Gmail App
-Password. Consumer Google accounts have a quota of 100 email recipients per
-day; this is intended for low-volume inquiry notifications, not bulk mail.
+Password. Consumer Google accounts have a quota of 100 email recipients per day.
+Each submission sends two messages, so plan for up to about 50 inquiries
+per day before accounting for other Apps Script email use. This is
+intended for low-volume inquiry notifications, not bulk mail.
 After switching, remove the old `GMAIL_APP_PASSWORD`, `RESEND_API_KEY`, and
 `CONTACT_FROM_EMAIL` values from Render if present.
 
