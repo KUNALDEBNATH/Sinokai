@@ -1,7 +1,6 @@
 import hashlib
 import json
 import logging
-import smtplib
 
 from django.conf import settings
 from django.core.cache import cache
@@ -102,7 +101,7 @@ class ContactInquiryView(View):
             }
             return JsonResponse({"error": "Check the highlighted fields.", "fields": errors}, status=400)
 
-        if not settings.GMAIL_SMTP_USER or not settings.GMAIL_APP_PASSWORD:
+        if not settings.GOOGLE_APPS_SCRIPT_URL or not settings.GOOGLE_APPS_SCRIPT_TOKEN:
             return JsonResponse(
                 {"error": "The contact form is temporarily unavailable. Please try again later."},
                 status=503,
@@ -125,10 +124,10 @@ class ContactInquiryView(View):
                 {"error": "The contact form is temporarily unavailable. Please try again later."},
                 status=503,
             )
-        except (smtplib.SMTPException, OSError, ContactEmailDeliveryError) as error:
+        except ContactEmailDeliveryError as error:
             _release_rate_limit(rate_key)
             logger.error(
-                "Gmail SMTP failed to send a contact inquiry (error type: %s).",
+                "Google Apps Script failed to send a contact inquiry (error type: %s).",
                 type(error).__name__,
             )
             return JsonResponse(

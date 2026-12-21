@@ -100,24 +100,40 @@ reply-to address; it is never used as the sender.
 
 To enable delivery in production:
 
-1. Enable 2-Step Verification on the Gmail account used to send inquiry
-   notifications, then [create a Google App Password](https://support.google.com/accounts/answer/185833).
-2. Set `GMAIL_APP_PASSWORD` in the `sinokai-backend` Render environment.
-   The backend uses `GMAIL_SMTP_USER` if set, otherwise it uses
-   `CONTACT_INBOX_EMAIL` (which defaults to
-   `kunaldebnathofficial843@gmail.com`) as the Gmail sender and inbox.
-3. Save the environment change and redeploy the backend. Store the App
-   Password only as a Render secret; never put it in the frontend or this
-   repository. Remove the old Resend key from Render if it is still set.
+1. Create a Google Apps Script project and copy
+   [`google-apps-script/Code.gs`](./google-apps-script/Code.gs) into it.
+2. In **Project Settings → Script Properties**, add
+   `CONTACT_INBOX_EMAIL` with the inbox that should receive leads and
+   `CONTACT_WEBHOOK_TOKEN` with a randomly generated secret. Generate a
+   token locally with
+   `python -c "import secrets; print(secrets.token_urlsafe(32))"`; use the
+   same value for both the script property and Render, and never put it
+   in this repository or chat.
+3. Deploy the script as a **Web app**, choose **Execute as me**, and allow
+   **Anyone** to access it. Authorize the requested Mail service scope and
+   copy the deployed `/exec` URL.
+4. In the `sinokai-backend` Render environment, set
+   `GOOGLE_APPS_SCRIPT_URL` to that `/exec` URL and
+   `GOOGLE_APPS_SCRIPT_TOKEN` to the same secret used in Script Properties.
+   Save and deploy the backend.
 
-This Gmail SMTP setup is intended for low-volume contact inquiries, not
-bulk email. Google's App Passwords require 2-Step Verification and may
-not be available on some managed or Advanced Protection accounts.
+Render's free web services block outbound SMTP ports, so the backend calls
+Apps Script over HTTPS instead. Apps Script sends from the Google account
+that owns the deployment, without requiring a custom domain or Gmail App
+Password. Consumer Google accounts have a quota of 100 email recipients per
+day; this is intended for low-volume inquiry notifications, not bulk mail.
+After switching, remove the old `GMAIL_APP_PASSWORD`, `RESEND_API_KEY`, and
+`CONTACT_FROM_EMAIL` values from Render if present.
 
 The notification email is the submitted inquiry record; this backend
 does not currently persist leads to a separate CRM or database. Without
-the Gmail App Password, the endpoint reports that delivery is unavailable
-rather than showing a false success.
+the Apps Script URL and matching token, the endpoint reports that delivery
+is unavailable rather than showing a false success.
+
+References: [Render outbound connection limits](https://render.com/docs/outbound-connections.md),
+[Google Apps Script web apps](https://developers.google.com/apps-script/guides/web),
+[MailApp](https://developers.google.com/apps-script/reference/mail/mail-app), and
+[Google Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas).
 
 ## 2. Add the trained LLM later
 

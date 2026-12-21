@@ -1,6 +1,5 @@
 import json
-import smtplib
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from django.core.cache import cache
 from django.test import Client, SimpleTestCase, override_settings
@@ -14,8 +13,9 @@ from .contact_email import (
 
 @override_settings(
     CORS_ALLOWED_ORIGINS=["http://localhost:8765"],
-    GMAIL_SMTP_USER="website@gmail.com",
-    GMAIL_APP_PASSWORD="test-app-password",
+    GOOGLE_APPS_SCRIPT_URL="https://script.google.com/macros/s/test/exec",
+    GOOGLE_APPS_SCRIPT_TOKEN="test-webhook-token",
+    CONTACT_EMAIL_TIMEOUT=15,
     CONTACT_INBOX_EMAIL="kunaldebnathofficial843@gmail.com",
 )
 class ContactInquiryTests(SimpleTestCase):
@@ -87,9 +87,11 @@ class ContactInquiryTests(SimpleTestCase):
         self.assertEqual([response.status_code for response in responses], [201] * 5 + [429])
         self.assertEqual(send_notification.call_count, 5)
 
-    @patch("guide.contact_email.EmailMultiAlternatives")
-    def test_notification_uses_gmail_sender_reply_to_and_escapes_html(self, email_message):
-        email_message.return_value.send.return_value = 1
+    @patch("guide.contact_email.urlopen")
+    def test_notification_posts_structured_email_to_script_endpoint(self, open_url):
+        response = MagicMock()
+        response.read.return_value = b'{"ok": true}'
+        open_url.return_value.__enter__.return_value = response
         inquiry = {
             "firstName": "Ari",
             "lastName": "Taylor",
@@ -102,29 +104,32 @@ class ContactInquiryTests(SimpleTestCase):
 
         send_contact_notification(inquiry)
 
-        subject, text_body = email_message.call_args.args
-        self.assertEqual(subject, "New Sinokai website inquiry")
-        self.assertIn("Build <script>alert(1)</script>", text_body)
-        self.assertEqual(email_message.call_args.kwargs["from_email"], "website@gmail.com")
-        self.assertEqual(email_message.call_args.kwargs["to"], ["kunaldebnathofficial843@gmail.com"])
-        self.assertEqual(email_message.call_args.kwargs["reply_to"], ["ari@example.com"])
-        html_body = email_message.return_value.attach_alternative.call_args.args[0]
-        self.assertIn("&lt;script&gt;", html_body)
-        email_message.return_value.send.assert_called_once_with(fail_silently=False)
+        request = open_url.call_args.args[0]
+        payload = json.loads(request.data.decode("utf-8"))
+        self.assertEqual(request.full_url, "https://script.google.com/macros/s/test/exec")
+        self.assertEqual(open_url.call_args.kwargs["timeout"], 15)
+        self.assertEqual(payload["token"], "test-webhook-token")
+        self.assertEqual(payload["email"], "ari@example.com")
+        self.assertEqual(payload["replyTo"], "ari@example.com")
+        self.assertIn("Build <script>alert(1)</script>", payload["text"])
+        self.assertIn("&lt;script&gt;", payload["html"])
+        self.assertNotIn("to", payload)
 
-    @patch("guide.contact_email.EmailMultiAlternatives")
-    def test_notification_fails_if_smtp_reports_no_messages_sent(self, email_message):
-        email_message.return_value.send.return_value = 0
+    @patch("guide.contact_email.urlopen")
+    def test_notification_fails_if_script_rejects_the_email(self, open_url):
+        response = MagicMock()
+        response.read.return_value = b'{"ok": false, "error": "email_delivery_failed"}'
+        open_url.return_value.__enter__.return_value = response
 
         with self.assertRaises(ContactEmailDeliveryError):
             send_contact_notification(self.payload)
 
-    @override_settings(GMAIL_SMTP_USER="", GMAIL_APP_PASSWORD="")
+    @override_settings(GOOGLE_APPS_SCRIPT_URL="", GOOGLE_APPS_SCRIPT_TOKEN="")
     def test_email_is_not_attempted_without_provider_configuration(self):
         with self.assertRaises(ContactEmailNotConfigured):
             send_contact_notification(self.payload)
 
-    @override_settings(GMAIL_SMTP_USER="", GMAIL_APP_PASSWORD="")
+    @override_settings(GOOGLE_APPS_SCRIPT_URL="", GOOGLE_APPS_SCRIPT_TOKEN="")
     @patch("guide.contact_views.send_contact_notification")
     def test_endpoint_reports_missing_email_configuration(self, send_notification):
         response = self.post_inquiry()
@@ -134,10 +139,8 @@ class ContactInquiryTests(SimpleTestCase):
         send_notification.assert_not_called()
 
     @patch("guide.contact_views.send_contact_notification")
-    def test_smtp_failure_is_reported_without_success(self, send_notification):
-        send_notification.side_effect = smtplib.SMTPAuthenticationError(
-            535, b"Authentication failed"
-        )
+    def test_script_failure_is_reported_without_success(self, send_notification):
+        send_notification.side_effect = ContactEmailDeliveryError("upstream failure")
 
         response = self.post_inquiry()
 

@@ -69,9 +69,6 @@ CONTACT_INBOX_EMAIL = os.environ.get(
     "CONTACT_INBOX_EMAIL",
     "kunaldebnathofficial843@gmail.com",
 )
-GMAIL_SMTP_USER = os.environ.get("GMAIL_SMTP_USER", CONTACT_INBOX_EMAIL)
-GMAIL_APP_PASSWORD = "".join(os.environ.get("GMAIL_APP_PASSWORD", "").split())
-EMAIL_HOST = "smtp.gmail.com"
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_TIMEOUT = 15
+GOOGLE_APPS_SCRIPT_URL = os.environ.get("GOOGLE_APPS_SCRIPT_URL", "")
+GOOGLE_APPS_SCRIPT_TOKEN = os.environ.get("GOOGLE_APPS_SCRIPT_TOKEN", "")
+CONTACT_EMAIL_TIMEOUT = 15

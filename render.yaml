@@ -10,7 +10,9 @@ services:
         generateValue: true
       - key: FRONTEND_ORIGIN
         value: https://sinokai-frontend.onrender.com   # update after the static site deploys
-      - key: GMAIL_APP_PASSWORD
+      - key: GOOGLE_APPS_SCRIPT_URL
+        sync: false
+      - key: GOOGLE_APPS_SCRIPT_TOKEN
         sync: false
 
   - type: web

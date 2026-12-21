@@ -1,7 +1,10 @@
+import json
 from html import escape
+from urllib.error import URLError
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
 
 from django.conf import settings
-from django.core.mail import EmailMultiAlternatives
 
 
 class ContactEmailNotConfigured(Exception):
@@ -13,7 +16,14 @@ class ContactEmailDeliveryError(Exception):
 
 
 def send_contact_notification(inquiry):
-    if not settings.GMAIL_SMTP_USER or not settings.GMAIL_APP_PASSWORD:
+    webhook_url = settings.GOOGLE_APPS_SCRIPT_URL
+    webhook_token = settings.GOOGLE_APPS_SCRIPT_TOKEN
+    parsed_url = urlsplit(webhook_url)
+    if (
+        not webhook_token
+        or parsed_url.scheme != "https"
+        or not parsed_url.netloc
+    ):
         raise ContactEmailNotConfigured
 
     name = "{} {}".format(inquiry["firstName"], inquiry["lastName"])
@@ -50,16 +60,37 @@ def send_contact_notification(inquiry):
         + escape(inquiry["problem"])
         + "</p></div>"
     )
-
-    message = EmailMultiAlternatives(
-        "New Sinokai website inquiry",
-        text_body,
-        from_email=settings.GMAIL_SMTP_USER,
-        to=[settings.CONTACT_INBOX_EMAIL],
-        reply_to=[inquiry["email"]],
+    payload = {
+        "token": webhook_token,
+        "firstName": inquiry["firstName"],
+        "lastName": inquiry["lastName"],
+        "email": inquiry["email"],
+        "replyTo": inquiry["email"],
+        "phone": inquiry["phone"],
+        "company": inquiry["company"],
+        "website": inquiry["website"],
+        "problem": inquiry["problem"],
+        "text": text_body,
+        "html": html_body,
+    }
+    request = Request(
+        webhook_url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
     )
-    message.attach_alternative(html_body, "text/html")
-    sent_count = message.send(fail_silently=False)
-    if sent_count != 1:
-        raise ContactEmailDeliveryError("Gmail SMTP did not accept the inquiry email.")
-    return sent_count
+
+    try:
+        with urlopen(request, timeout=settings.CONTACT_EMAIL_TIMEOUT) as response:
+            response_body = response.read(4096)
+    except (URLError, OSError, TimeoutError) as error:
+        raise ContactEmailDeliveryError(type(error).__name__) from error
+
+    try:
+        result = json.loads(response_body.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise ContactEmailDeliveryError("Invalid mail endpoint response.") from error
+
+    if not isinstance(result, dict) or result.get("ok") is not True:
+        raise ContactEmailDeliveryError("Google Apps Script did not accept the inquiry.")
+    return True
